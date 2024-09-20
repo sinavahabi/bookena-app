@@ -10,9 +10,7 @@ const cartSlice = createSlice({
       const newItem = action.payload;
       const existingItem = state.cartItems.find(item => item.id === newItem.id);
 
-      if (existingItem) {
-        existingItem.quantity += 1;
-      } else {
+      if (!existingItem) {
         state.cartItems.push({ ...newItem, quantity: 1 });
       }
     },
@@ -21,11 +19,7 @@ const cartSlice = createSlice({
       const existingItemIndex = state.cartItems.findIndex(item => item.id === itemIdToRemove);
 
       if (existingItemIndex !== -1) {
-        if (state.cartItems[existingItemIndex].quantity > 1) {
-          state.cartItems[existingItemIndex].quantity -= 1;
-        } else {
-          state.cartItems = state.cartItems.filter(item => item.id !== itemIdToRemove);
-        }
+        state.cartItems = state.cartItems.filter(item => item.id !== itemIdToRemove);
       }
     },
     removeItem(state, action) {

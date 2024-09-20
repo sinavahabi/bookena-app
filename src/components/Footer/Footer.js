@@ -20,9 +20,9 @@ function Footer({ isBlur }) {
         {formattedDate}
         <FontAwesomeIcon className='mr-1' icon={faCalendar} />
       </section>
-      <section class="footer-e-namad order-1 w-full md:w-auto md:order-1 lg:order-1 text-center larger">
-        <a referrerpolicy="origin" target="_blank" href="https://trustseal.enamad.ir/?id=525725&Code=LUGYXe46XbnfJdht29TeDLyEPVlwL8eV" class="inline-block">
-          <img referrerpolicy="origin" src="https://trustseal.enamad.ir/logo.aspx?id=525725&Code=LUGYXe46XbnfJdht29TeDLyEPVlwL8eV" alt="" code="LUGYXe46XbnfJdht29TeDLyEPVlwL8eV" />
+      <section className="footer-e-namad order-1 w-full md:w-auto md:order-1 lg:order-1 text-center larger">
+        <a referrerPolicy="origin" target="_blank" href="https://trustseal.enamad.ir/?id=525725&Code=LUGYXe46XbnfJdht29TeDLyEPVlwL8eV" className="inline-block">
+          <img referrerPolicy="origin" src="https://trustseal.enamad.ir/logo.aspx?id=525725&Code=LUGYXe46XbnfJdht29TeDLyEPVlwL8eV" alt="" code="LUGYXe46XbnfJdht29TeDLyEPVlwL8eV" />
         </a>
       </section>
       <section className='footer-copyright order-3 mt-6 lg:mt-0 md:w-full lg:w-auto md:order-3 lg:order-2'>
