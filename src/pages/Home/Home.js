@@ -11,7 +11,7 @@ function Home({ isBlur }) {
   const [pageNum, setPageNum] = useState(1);
 
   // Fetch the data using custom hook called "useFetch"
-  const { data: products, loading, error } = useFetch('https://site.automobilesalesman.monster/products', 'GET');
+  const { data: products, loading, error } = useFetch('https://bookena.ir/api/products', 'GET');
 
   return (
     <section>

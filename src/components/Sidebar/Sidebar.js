@@ -19,7 +19,7 @@ function Sidebar({ visibleSidebar, setVisibleSidebar }) {
   const currentUserId = useSelector(state => state.currentUser.id);
   const [selectedFilter, setSelectedFilter] = useState(null);
   const [showUserInfo, setShowUserInfo] = useState(false);
-  const { data: userInfo, error: userError } = useFetch(currentUserId ? `https://site.automobilesalesman.monster/users/${currentUserId}` : '', 'GET');
+  const { data: userInfo, error: userError } = useFetch(currentUserId ? `https://bookena.ir/api/users/${currentUserId}` : '', 'GET');
 
   const handleFilterChange = (filter) => {
     setSelectedFilter(filter === selectedFilter ? null : filter);

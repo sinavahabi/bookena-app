@@ -23,7 +23,13 @@ export function useFetch(url, method) {
         // Wait for the response
         switch (method) {
           case 'POST':
-            response = await axios.post(url, sendData);
+            response = await axios.post(url, {
+              method: "POST",
+              body: JSON.stringify(sendData),
+              headers: {
+                "Content-Type": "application/json"
+              }
+            });
             setData(response.data);
             break;
           case 'PUT':

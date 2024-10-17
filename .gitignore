@@ -3,6 +3,7 @@
 # dependencies
 /.vscode
 /node_modules
+/server/node_modules
 /.pnp
 .pnp.js
 
@@ -11,6 +12,7 @@
 
 # production
 /build
+/server/src/build/
 /src/assets/products
 
 # misc

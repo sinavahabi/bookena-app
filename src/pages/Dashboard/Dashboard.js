@@ -25,8 +25,8 @@ function Dashboard({ isBlur }) {
   const [successLogout, setSuccessLogout] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const currentUserId = useSelector(state => state.currentUser.id);
-  const { data, loading: profileLoading, error: profileErr } = useFetch(currentUserId ? `https://site.automobilesalesman.monster/users/${currentUserId}` : '', 'GET');
-  const { loading, error, saveInfo } = useFetch(currentUserId ? `https://site.automobilesalesman.monster/users/${currentUserId}` : '', 'PUT');
+  const { data, loading: profileLoading, error: profileErr } = useFetch(currentUserId ? `https://bookena.ir/api/users/${currentUserId}` : '', 'GET');
+  const { loading, error, saveInfo } = useFetch(currentUserId ? `https://bookena.ir/api/users/${currentUserId}` : '', 'PUT');
   const { form, formValidation } = useForm();
 
   // Create a function to handle user phone number submit

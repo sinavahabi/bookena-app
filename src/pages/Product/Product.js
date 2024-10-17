@@ -16,8 +16,8 @@ function Product({ isBlur }) {
   const location = useLocation();
   const dispatch = useDispatch();
   const currentCartItems = useSelector(state => state.cart.cartItems);
-  const { data: product, loading, error } = useFetch(`https://site.automobilesalesman.monster/products/${productId}`, 'GET');
-  const { data: products } = useFetch('https://site.automobilesalesman.monster/products', 'GET');
+  const { data: product, loading, error } = useFetch(`https://bookena.ir/api/products/${productId}`, 'GET');
+  const { data: products } = useFetch('https://bookena.ir/api/products', 'GET');
   const isUserLoggedIn = useSelector(state => state.currentUser.id ? state.currentUser.id : false);
   const isItemInCart = currentCartItems.some(item => item.id === product.id);
   const itemQuantity = currentCartItems.find(item => item.id === product.id)?.quantity || 0;

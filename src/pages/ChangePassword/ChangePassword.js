@@ -32,8 +32,8 @@ function ChangePassword() {
   });
 
   const { form, formValidation, handleChangePassForm } = useForm();
-  const { data: usersData, error: userError } = useFetch('https://site.automobilesalesman.monster/users', 'GET');
-  const { loading, error, saveInfo } = useFetch(currentUserId ? `https://site.automobilesalesman.monster/users/${currentUserId}` : '', 'PUT');
+  const { data: usersData, error: userError } = useFetch('https://bookena.ir/api/users', 'GET');
+  const { loading, error, saveInfo } = useFetch(currentUserId ? `https://bookena.ir/api/users/${currentUserId}` : '', 'PUT');
 
   // Create a function to move each label related to its relevant input smoothly when the input element is focused in
   const inputFocusIn = (inputName) => {
@@ -93,7 +93,7 @@ function ChangePassword() {
     const currentUser = usersData?.find(item => item?.phone === Number(phoneInput?.current?.value));
 
     if ((form[2].isDone && currentUser) || decryption('62316183CE913CFA', 'chpmb')?.length > 0) {
-      // When a user is found based on inserted phone number   
+      // When a user is found based on inserted phone number
       setCurrentUserId(currentUser.id);
       encryption('62316183CE913CFA', 'chpmb', phoneInput?.current?.value);
       setSubmitMessage(prevState => ({

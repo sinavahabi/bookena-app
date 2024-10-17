@@ -22,8 +22,8 @@ function App() {
   const isBlur = useSelector(state => state.blur.isBlur);
   const filterType = useSelector(state => state.filter.filterType);
   const isUserLoggedIn = useSelector(state => state.currentUser.id ? state.currentUser.id : false);
-  const { error: productsErr } = useFetch('https://site.automobilesalesman.monster/products', 'GET');
-  const { error: usersErr } = useFetch('https://site.automobilesalesman.monster/users', 'GET');
+  const { error: productsErr } = useFetch('https://bookena.ir/api/products', 'GET');
+  const { error: usersErr } = useFetch('https://bookena.ir/api/users', 'GET');
 
   return (
     <main className={`bookshop-app ${decryption('D8DC79B5A6C63C89', 'dm') === 'true' ? 'dark' : 'light'}`}>

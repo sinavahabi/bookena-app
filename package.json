@@ -1,5 +1,5 @@
 {
-  "name": "app",
+  "name": "bookena-app",
   "homepage": "https://bookena.ir",
   "version": "0.1.0",
   "private": true,
@@ -15,7 +15,6 @@
     "@testing-library/user-event": "^13.5.0",
     "crypto-js": "^4.2.0",
     "jalali-date": "^1.1.4",
-    "json-server": "^0.17.4",
     "react": "^18.2.0",
     "react-axios": "^2.0.6",
     "react-dom": "^18.2.0",
@@ -30,9 +29,7 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject",
-    "server-products": "json-server --watch database/products.json --port 5000 --host 45.153.241.27",
-    "server-users": "json-server --watch database/users.json --port 5001 --host 45.153.241.27"
+    "eject": "react-scripts eject"
   },
   "eslintConfig": {
     "extends": [

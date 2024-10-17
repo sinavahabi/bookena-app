@@ -32,8 +32,8 @@ function SignUp({ isBlur }) {
   });
 
   const { form, formValidation } = useForm();
-  const { loading, error, saveInfo } = useFetch('https://site.automobilesalesman.monster/users', 'POST');
-  const { data: usersData, error: userError } = useFetch('https://site.automobilesalesman.monster/users', 'GET');
+  const { loading, error, saveInfo } = useFetch('https://bookena.ir/api/users', 'POST');
+  const { data: usersData, error: userError } = useFetch('https://bookena.ir/api/users', 'GET');
 
   // Create a function to move each label related to its relevant input smoothly when the input element is focused in
   const inputFocusIn = (inputName) => {
@@ -86,8 +86,11 @@ function SignUp({ isBlur }) {
     event.preventDefault();
     inputAutoFocus(firstNameInput, lastNameInput, phoneInput, passwordInput);
 
-    if (form.every(item => item.isDone === true)) {
-      // When all form inputs values are valid! 
+    // Handle sign-up form behvaior
+    const signUpForm = form.filter(item => item.name !== 'confirmPass');
+
+    if (signUpForm.every(item => item.isDone === true)) {
+      // When all form inputs values are valid!
       if (usersData && usersData.length > 0 && usersData.some(item => item.phone === Number(phoneInput.current.value))) {
         // When phone number is already registered!
         setSubmitMessage(prevState => ({
@@ -102,15 +105,14 @@ function SignUp({ isBlur }) {
           successMessage: true
         }));
 
-        const userId = Date.now().toString();
+        const id = Date.now().toString();
 
         saveInfo({
-          id: Number(userId),
           name: firstNameInput.current.value,
           lastName: lastNameInput.current.value,
           phone: Number(phoneInput.current.value),
           password: passwordInput.current.value,
-          cartItems: []
+          cartId: Number(id)
         });
 
         submitBtn.current.disabled = true;
@@ -197,7 +199,10 @@ function SignUp({ isBlur }) {
       </div>
       <section className={`h-screen lg:w-96 md:w-80 sm:w-72 w-64 mx-auto flex flex-col justify-center items-center flex-wrap ${isBlur ? 'blur-sm' : 'blur-none'}`}>
         <div className='sign-up w-full'>
-          <form onSubmit={(event) => handleSubmit(event, firstNameInput, lastNameInput, phoneInput, passwordInput)}>
+          <form
+            action="http://193.151.139.38:5035/api/users"
+            method="POST"
+            onSubmit={(event) => handleSubmit(event, firstNameInput, lastNameInput, phoneInput, passwordInput)}>
             <div className='form-container space-y-5 p-3 border-2 border-gray-400 rounded-md'>
               <div className='larger text-center font-extrabold'>ساخت حساب کاربری جدید</div>
               <div className='first-name-container'>
