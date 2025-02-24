@@ -17,7 +17,7 @@ function Search({ isBlur }) {
   const [pageNum, setPageNum] = useState(1);
 
   // Fetch the data using custom hook called "useFetch"
-  const { data, loading, error } = useFetch(`https://bookena.ir/api/products`, 'GET');
+  const { data, loading, error } = useFetch(`/products`, 'GET');
 
   const searchedProducts = data.filter(product => {
     // Search queries will only happen between following properties

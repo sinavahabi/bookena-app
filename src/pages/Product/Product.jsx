@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { cartActions } from '../../store/cart-slice';
 import { useEffect, useState } from 'react';
 import { decryption, encryption } from '../../token/token';
+import { conf } from '../../config/config';
 
 function Product({ isBlur }) {
   const { productId } = useParams();
@@ -16,8 +17,8 @@ function Product({ isBlur }) {
   const location = useLocation();
   const dispatch = useDispatch();
   const currentCartItems = useSelector(state => state.cart.cartItems);
-  const { data: product, loading, error } = useFetch(`https://bookena.ir/api/products/${productId}`, 'GET');
-  const { data: products } = useFetch('https://bookena.ir/api/products', 'GET');
+  const { data: product, loading, error } = useFetch(`/products/${productId}`, 'GET');
+  const { data: products } = useFetch('/products/1/50', 'GET');
   const isUserLoggedIn = useSelector(state => state.currentUser.id ? state.currentUser.id : false);
   const isItemInCart = currentCartItems.some(item => item.id === product.id);
   const itemQuantity = currentCartItems.find(item => item.id === product.id)?.quantity || 0;
@@ -58,7 +59,7 @@ function Product({ isBlur }) {
           ? <Preview isProduct={true} isBookshelf={false} />
           : <div className='product dark:shadow-lg dark:shadow-zinc-700 shadow-2xl shadow-zinc-400 rounded-lg min-h-max sm:min-h-400 md:min-h-500 lg:min-h-600 min-w-250 w-3/5 mx-auto' >
             <h2 dir='ltr' className='larger font-medium text-center text-white bg-gray-500 py-2 rounded-t-lg truncate px-2'>{product.title}</h2>
-            <img src={`${product.image}`} className='h-48 md:h-64 lg:h-80 mx-auto mt-2' alt='book-cover' />
+            <img src={`${conf.baseWebServicePath}/${product.imageUrl}`} className='h-48 md:h-64 lg:h-80 mx-auto mt-2' alt='book-cover' />
             <div className='details p-2 flex flex-col space-y-3 '>
               <div className='flex md:justify-between md:items-center md:flex-row flex-col items-start'>
                 <div className='flex items-center order-2 md:order-1 w-full'>

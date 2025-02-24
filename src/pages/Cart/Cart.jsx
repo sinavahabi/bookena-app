@@ -27,8 +27,8 @@ function Cart({ isBlur }) {
   const totalQuantity = currentCartItems?.map(item => item?.quantity);
   const totalPrice = currentCartItems?.map(item => Number(item?.price?.replace(',', '')) * item?.quantity);
   const currentUserId = useSelector(state => state.currentUser.id);
-  const { data: currentUserData } = useFetch(currentUserId ? `https://bookena.ir/api/users/${currentUserId}` : '', 'GET');
-  const { saveInfo, error } = useFetch(currentUserId ? `https://bookena.ir/api/users/${currentUserId}` : '', 'PUT');
+  const { data: currentUserData } = useFetch(currentUserId ? `/users/${currentUserId}` : '', 'GET');
+  const { saveInfo, error } = useFetch(currentUserId ? `/users/${currentUserId}` : '', 'PUT');
 
   const finalPrice = totalPrice?.reduce((accumulator, currentValue) => accumulator + currentValue, 0);
   const convertPriceFormat = result => String(result).replace(/\B(?=(\d{3})+(?!\d))/g, ',');

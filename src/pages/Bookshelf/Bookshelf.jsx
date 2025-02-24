@@ -11,7 +11,7 @@ import { faCalendarDay, faCircleCheck, faDownload } from '@fortawesome/free-soli
 
 function Bookshelf({ isBlur }) {
   const currentUserId = useSelector(state => state.currentUser.id);
-  const { data, loading } = useFetch(currentUserId ? `https://bookena.ir/api/users/${currentUserId}` : '', 'GET');
+  const { data, loading } = useFetch(currentUserId ? `/users/${currentUserId}` : '', 'GET');
   const { cartItems: boughtProducts } = data || {};
 
   const convertPriceFormat = result => String(result).replace(/\B(?=(\d{3})+(?!\d))/g, ',');

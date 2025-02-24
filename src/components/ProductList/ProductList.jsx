@@ -9,6 +9,7 @@ import { cartActions } from '../../store/cart-slice';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUserEdit, faAddressBook, faMoneyBill, faStickyNote, faCalendarTimes, faCartPlus, faPlus, faMinus } from '@fortawesome/free-solid-svg-icons';
 import { decryption, encryption } from '../../token/token';
+import { conf } from '../../config/config';
 
 function ProductList({ isProducts, products, loading, error, isBlur, isCart, page, limit }) {
   const dispatch = useDispatch();
@@ -60,7 +61,7 @@ function ProductList({ isProducts, products, loading, error, isBlur, isCart, pag
                 return (
                   <div className={`products hover:rotate-3 transition dark:shadow-lg dark:shadow-zinc-700 shadow-2xl shadow-zinc-400 rounded-lg h-9/12 min-w-250 w-3/5 mx-auto sm:w-full ${isCart ? 'bg-white dark:bg-zinc-800' : ''}`} key={product.id}>
                     <h2 dir='ltr' className='large px-2 font-medium text-center text-white bg-gray-500 py-2 rounded-t-lg truncate'>{product.title}</h2>
-                    <img src={product.image} className='h-40 mx-auto mt-2' alt='book-cover' />
+                    <img src={`${conf.baseWebServicePath}/${product.imageUrl}`} className='h-40 mx-auto mt-2' alt='book-cover' />
                     <div className='details p-2 flex flex-col space-y-3'>
                       <div className='flex items-center'>
                         <FontAwesomeIcon className='ml-1 text-slate-600 dark:text-gray-300' icon={faUserEdit} />
@@ -103,7 +104,7 @@ function ProductList({ isProducts, products, loading, error, isBlur, isCart, pag
                       <div className='flex justify-between items-center'>
                         <div className='flex items-center'>
                           <FontAwesomeIcon className='ml-1 text-slate-600 dark:text-gray-300' icon={faCalendarTimes} />
-                          <p className='smaller'>تاریخ انتشار: {product.publishedDate}</p>
+                          <p className='smaller'>تاریخ انتشار: {product.publishedYear}</p>
                         </div>
                         {
                           isCart

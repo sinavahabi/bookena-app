@@ -14,7 +14,7 @@ function Filters({ isBlur, filterType }) {
   const [pageNum, setPageNum] = useState(1);
 
   // Fetch the data using custom hook called "useFetch"
-  const { data: filteredProducts, loading, error } = useFetch(`https://bookena.ir/api/products?q=${filterType || decryption('1E633C454A2C5BD6', 'sf')}`, 'GET');
+  const { data: filteredProducts, loading, error } = useFetch(`/products?q=${filterType || decryption('1E633C454A2C5BD6', 'sf')}`, 'GET');
 
   return (
     <main>

@@ -32,8 +32,8 @@ function ChangePassword() {
   });
 
   const { form, formValidation, handleChangePassForm } = useForm();
-  const { data: usersData, error: userError } = useFetch('https://bookena.ir/api/users', 'GET');
-  const { loading, error, saveInfo } = useFetch(currentUserId ? `https://bookena.ir/api/users/${currentUserId}` : '', 'PUT');
+  const { data: usersData, error: userError } = useFetch('/users', 'GET');
+  const { loading, error, saveInfo } = useFetch(currentUserId ? `/users/${currentUserId}` : '', 'PUT');
 
   // Create a function to move each label related to its relevant input smoothly when the input element is focused in
   const inputFocusIn = (inputName) => {

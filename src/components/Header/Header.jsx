@@ -3,7 +3,7 @@ import Searchbar from '../Searchbar/Searchbar';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
 import Sidebar from '../Sidebar/Sidebar';
-import Message from '../../components/Message/Message';
+import Message from '../Message/Message';
 import { useDispatch, useSelector } from 'react-redux';
 import { blurActions } from '../../store/blur-slice';
 import { filterActions } from '../../store/filter-slice';
@@ -25,7 +25,7 @@ function Header() {
   const [show, setShow] = useState(false);
   const [successLogout, setSuccessLogout] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState(null);
-  const { data: userInfo, error: userError } = useFetch(currentUserId ? `https://bookena.ir/api/users/${currentUserId}` : '', 'GET');
+  const { data: userInfo, error: userError } = useFetch(currentUserId ? `/users/${currentUserId}` : '', 'GET');
 
   useEffect(() => {
     const handleCheckbox = () => {

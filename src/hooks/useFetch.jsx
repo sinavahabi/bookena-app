@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import axios from 'axios';
+import { instance as axiosInstance } from "../api/axios";
 
 export function useFetch(url, method) {
   const [data, setData] = useState([]);
@@ -23,7 +23,7 @@ export function useFetch(url, method) {
         // Wait for the response
         switch (method) {
           case 'POST':
-            response = await axios.post(url, {
+            response = await axiosInstance.post(url, {
               method: "POST",
               body: JSON.stringify(sendData),
               headers: {
@@ -33,11 +33,11 @@ export function useFetch(url, method) {
             setData(response.data);
             break;
           case 'PUT':
-            response = await axios.put(url, sendData);
+            response = await axiosInstance.put(url, sendData);
             setData(response.data);
             break;
           default:
-            response = await axios.get(url);
+            response = await axiosInstance.get(url);
             setData(response.data);
             break;
         }

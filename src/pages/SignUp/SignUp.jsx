@@ -32,8 +32,8 @@ function SignUp({ isBlur }) {
   });
 
   const { form, formValidation } = useForm();
-  const { loading, error, saveInfo } = useFetch('https://bookena.ir/api/users', 'POST');
-  const { data: usersData, error: userError } = useFetch('https://bookena.ir/api/users', 'GET');
+  const { loading, error, saveInfo } = useFetch('/users', 'POST');
+  const { data: usersData, error: userError } = useFetch('/users', 'GET');
 
   // Create a function to move each label related to its relevant input smoothly when the input element is focused in
   const inputFocusIn = (inputName) => {
