@@ -5,13 +5,13 @@ const filterSlice = createSlice({
   initialState: { filterType: '' },
   reducers: {
     romance(state) {
-      state.filterType = 'رمان';
+      state.filterType = 'ROMANCE';
     },
     science(state) {
-      state.filterType = 'علمی';
+      state.filterType = 'SCIENTIFIC';
     },
     selfDevelopment(state) {
-      state.filterType = 'خودسازی';
+      state.filterType = 'SELF_IMPROVE';
     }
   }
 });

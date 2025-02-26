@@ -18,14 +18,15 @@ function Header() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const currentCartItems = useSelector(state => state.cart.cartItems);
-  const isUserLoggedIn = useSelector(state => state.currentUser.id ? state.currentUser.id : false);
-  const currentUserId = useSelector(state => state.currentUser.id);
+  const isUserLoggedIn = useSelector(state => state.currentUser.mobileNumber ? state.currentUser.mobileNumber : false);
+  const currentUsername = useSelector(state => state.currentUser.mobileNumber);
   const userInfoRef = useRef(null);
   const [userLabelWidth, setUserLabelWidth] = useState(144);
   const [show, setShow] = useState(false);
   const [successLogout, setSuccessLogout] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState(null);
-  const { data: userInfo, error: userError } = useFetch(currentUserId ? `/users/${currentUserId}` : '', 'GET');
+  const { data: userInfo, error: userError } = useFetch(currentUsername ? `/users/${currentUsername}` : '', 'GET');
+  console.log(userInfo)
 
   useEffect(() => {
     const handleCheckbox = () => {
@@ -130,7 +131,7 @@ function Header() {
                 className='btn hover:btn-dark focus:ring-0 focus:ring-offset-0 rounded-none'
                 onMouseOver={() => setUserLabelWidth(userInfoRef.current?.clientWidth)}
               >
-                {`${userInfo?.name || 'کاربر'} ${userInfo?.lastName || 'نامشخص'}`}
+                {`${userInfo?.firstName || 'کاربر'} ${userInfo?.lastName || 'نامشخص'}`}
               </button>
               <div className='user-profile-info hidden'>
                 <section className='relative'>

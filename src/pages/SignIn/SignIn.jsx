@@ -16,6 +16,7 @@ function SignIn() {
   const phoneInput = useRef(null);
   const passwordInput = useRef(null);
   const submitBtn = useRef(null);
+  const [user, setUser] = useState();
   const [passwordView, setPasswordView] = useState(false);
   const [formStage, setFormStage] = useState(decryption('B7BE2BFB64C56BD3', 'umn')?.length > 0 ? true : false);
   const [isHovered, setIsHovered] = useState(false);
@@ -32,7 +33,8 @@ function SignIn() {
   });
 
   const { form, formValidation } = useForm();
-  const { data: usersData, error: userError } = useFetch('/users', 'GET');
+  const { data: usersData, error: userError } = useFetch(phoneInput?.current?.value?.length === 10 ? `/users/${phoneInput?.current?.value}` : 'products/1', 'GET');
+  const { data: result, saveInfo } = useFetch('/users/login', 'POST');
 
   // Create a function to move each label related to its relevant input smoothly when the input element is focused in
   const inputFocusIn = (inputName) => {
@@ -86,10 +88,9 @@ function SignIn() {
     phoneInputFocus(phoneInput);
 
     // Find current user data if the number existed in current stage (first stage)!
-    const currentUser = usersData?.find(item => item?.phone === Number(phoneInput?.current?.value));
-
-    if (form[2].isDone && currentUser) {
+    if (form[2].isDone && Object.keys(usersData)?.includes("mobileNumber")) {
       // When a user is found based on inserted phone number
+      setUser(usersData);
       encryption('B7BE2BFB64C56BD3', 'umn', phoneInput?.current?.value);
       setFormStage(true);
 
@@ -110,11 +111,12 @@ function SignIn() {
   const handleStageTwo = (event, passwordInput) => {
     event.preventDefault();
     passwordInputFocus(passwordInput);
+    saveInfo({
+      mobileNumber: user.mobileNumber,
+      password: passwordInput.current.value
+    })
 
-    // Find current user data if the number existed (saved number in the local storage after stage one is completed)!
-    const currentUser = usersData?.find(item => item?.phone === parseInt(decryption('B7BE2BFB64C56BD3', 'umn'), 10));
-
-    if (form[3].isDone && currentUser?.password === passwordInput?.current?.value) {
+    if (form[3].isDone && Object.keys(result)?.includes('token')) {
       // When password matches with the inserted phone number
       submitBtn.current.disabled = true;
       // Redirect to home page after two second delay in successful submission
@@ -128,9 +130,11 @@ function SignIn() {
 
       setTimeout(() => {
         if (!userError) {
-          encryption('D4B7EF6F8553C18E', 'uid', JSON.stringify(currentUser?.id));
-          const { id, name, lastName, phone, password } = currentUser;
-          dispatch(userActions.loggedIn({ id, name, lastName, phone, password }));
+          encryption('D4B7EF6F8553C18E', 'uid', JSON.stringify(user?.id));
+          encryption('E1166534BFBC8', 'jt', JSON.stringify(result.token));
+          console.log(user);
+          const { id, firstName, lastName, mobileNumber, role } = user;
+          dispatch(userActions.loggedIn({ id, firstName, lastName, mobileNumber, role }));
         }
       }, 2000);
     } else {
@@ -176,7 +180,7 @@ function SignIn() {
               <Message type={'error'} text={'این شماره تماس ثبت نشده است!'} size={'medium'} /> :
               null}
         </div>
-        {userError && <p className='text-red-400 medium absolute top-28 text-center'>خطایی رخ داده است! درحال حاضر امکان ورود به حساب کاربری خود را ندارید!</p>}
+        {/* {userError && <p className='text-red-400 medium absolute top-28 text-center'>خطایی رخ داده است! درحال حاضر امکان ورود به حساب کاربری خود را ندارید!</p>} */}
       </div>
       <section className='h-screen lg:w-96 md:w-80 sm:w-72 w-64 mx-auto flex flex-col justify-center items-center flex-wrap'>
         <div className='sign-in w-full'>
@@ -224,7 +228,7 @@ function SignIn() {
                 {form[3].errStatus ? <div className='text-red-400 mt-3 text-center smaller flex justify-center items-center flex-wrap'>{form[3].errorMessage}</div> : null}
               </div>}
               <div className='sign-in-btn-container flex justify-center items-center flex-wrap'>
-                <button type='submit' disabled={userError ? true : false} ref={submitBtn} className={`${form[2].isDone || decryption('B7BE2BFB64C56BD3', 'umn')?.length > 0 ? 'opacity-100' : 'opacity-60'} btn btn-primary smaller w-4/5 flex justify-center items-center`}>
+                <button type='submit' ref={submitBtn} className={`${form[2].isDone || decryption('B7BE2BFB64C56BD3', 'umn')?.length > 0 ? 'opacity-100' : 'opacity-60'} btn btn-primary smaller w-4/5 flex justify-center items-center`}>
                   {
                     formStage
                       ? 'ورود'

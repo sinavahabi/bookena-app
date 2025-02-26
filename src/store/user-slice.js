@@ -4,26 +4,26 @@ import { decryption } from "../token/token";
 const userSlice = createSlice({
   name: 'currentUser',
   initialState: {
-    id: Number(decryption('D4B7EF6F8553C18E', 'uid')) || null,
-    name: null,
+    id: null,
+    firstName: null,
     lastName: null,
-    phone: null,
-    password: null,
+    mobileNumber: Number(decryption('B7BE2BFB64C56BD3', 'umn')) || null,
+    role: null
   },
   reducers: {
     loggedIn(state, action) {
       state.id = action.payload.id;
-      state.name = action.payload.name;
+      state.firstName = action.payload.firstName;
       state.lastName = action.payload.lastName;
-      state.phone = action.payload.phone;
-      state.password = action.payload.password;
+      state.mobileNumber = action.payload.mobileNumber;
+      state.role = action.payload.role;
     },
     loggedOut(state) {
       state.id = null;
-      state.name = null;
+      state.firstName = null;
       state.lastName = null;
-      state.phone = null;
-      state.password = null;
+      state.mobileNumber = null;
+      state.role = null;
     }
   }
 });

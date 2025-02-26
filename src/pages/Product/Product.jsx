@@ -10,6 +10,7 @@ import { cartActions } from '../../store/cart-slice';
 import { useEffect, useState } from 'react';
 import { decryption, encryption } from '../../token/token';
 import { conf } from '../../config/config';
+import { translateWords } from '../../functions/translator';
 
 function Product({ isBlur }) {
   const { productId } = useParams();
@@ -77,7 +78,7 @@ function Product({ isBlur }) {
               </div>
               <div className='flex items-center'>
                 <FontAwesomeIcon className='ml-1 text-slate-600 dark:text-gray-300' icon={faAddressBook} />
-                <h5 className='text-md lg:text-xl md:text-lg'>دسته‌بندی: {product.genre}</h5>
+                <h5 className='text-md lg:text-xl md:text-lg'>دسته‌بندی: {translateWords(product.genre)}</h5>
               </div>
               <div className='flex items-center'>
                 <FontAwesomeIcon className='ml-1 text-slate-600 dark:text-gray-300' icon={faStickyNote} />

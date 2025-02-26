@@ -24,8 +24,8 @@ export function useFetch(url, method) {
         switch (method) {
           case 'POST':
             response = await axiosInstance.post(url, {
-              method: "POST",
-              body: JSON.stringify(sendData),
+              ...sendData
+            }, {
               headers: {
                 "Content-Type": "application/json"
               }

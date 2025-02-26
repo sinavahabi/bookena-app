@@ -32,8 +32,7 @@ function SignUp({ isBlur }) {
   });
 
   const { form, formValidation } = useForm();
-  const { loading, error, saveInfo } = useFetch('/users', 'POST');
-  const { data: usersData, error: userError } = useFetch('/users', 'GET');
+  const { loading, error, saveInfo } = useFetch('/users/register', 'POST');
 
   // Create a function to move each label related to its relevant input smoothly when the input element is focused in
   const inputFocusIn = (inputName) => {
@@ -90,34 +89,24 @@ function SignUp({ isBlur }) {
     const signUpForm = form.filter(item => item.name !== 'confirmPass');
 
     if (signUpForm.every(item => item.isDone === true)) {
-      // When all form inputs values are valid!
-      if (usersData && usersData.length > 0 && usersData.some(item => item.phone === Number(phoneInput.current.value))) {
-        // When phone number is already registered!
-        setSubmitMessage(prevState => ({
-          ...prevState,
-          alreadyRegisteredMessage: true
-        }));
-      } else {
-        // All good here!
+      // All good here!
+      saveInfo({
+        firstName: firstNameInput.current.value,
+        lastName: lastNameInput.current.value,
+        mobileNumber: phoneInput.current.value,
+        password: passwordInput.current.value
+      });
+
+      if (error) {
         setSubmitMessage(prevState => ({
           ...prevState,
           alreadyRegisteredMessage: false,
           successMessage: true
         }));
 
-        const id = Date.now().toString();
-
-        saveInfo({
-          name: firstNameInput.current.value,
-          lastName: lastNameInput.current.value,
-          phone: Number(phoneInput.current.value),
-          password: passwordInput.current.value,
-          cartId: Number(id)
-        });
-
         submitBtn.current.disabled = true;
         // Redirect to sign-in page after one second delay in successful submission
-        !loading && !userError && setTimeout(() => navigate("/sign-in"), 2000);
+        !loading && setTimeout(() => navigate("/sign-in"), 2000);
       }
     } else {
       // When all form inputs values are not valid
@@ -183,7 +172,7 @@ function SignUp({ isBlur }) {
       {showModal && <Modal modalTitle={'راهنمای ثبت نام!'} showModal={showModal} setShowModal={setShowModal} children={<div>{modalChildren}</div>} />}
       <div className="relative flex justify-center items-center flex-wrap">
         <div className={`submit-success ${submitMessage.successMessage ? 'show' : ''}`}>
-          {(submitMessage.successMessage && !error && !userError) && <Message type={'success'} text={'ثبت نام موفقیت آمیز بود!'} size={'small'} />}
+          {(submitMessage.successMessage && !error) && <Message type={'success'} text={'ثبت نام موفقیت آمیز بود!'} size={'small'} />}
         </div>
       </div>
       <div className="relative flex justify-center items-center flex-wrap">
@@ -200,7 +189,6 @@ function SignUp({ isBlur }) {
       <section className={`h-screen lg:w-96 md:w-80 sm:w-72 w-64 mx-auto flex flex-col justify-center items-center flex-wrap ${isBlur ? 'blur-sm' : 'blur-none'}`}>
         <div className='sign-up w-full'>
           <form
-            action="http://193.151.139.38:5035/api/users"
             method="POST"
             onSubmit={(event) => handleSubmit(event, firstNameInput, lastNameInput, phoneInput, passwordInput)}>
             <div className='form-container space-y-5 p-3 border-2 border-gray-400 rounded-md'>

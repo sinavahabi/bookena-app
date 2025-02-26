@@ -10,6 +10,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUserEdit, faAddressBook, faMoneyBill, faStickyNote, faCalendarTimes, faCartPlus, faPlus, faMinus } from '@fortawesome/free-solid-svg-icons';
 import { decryption, encryption } from '../../token/token';
 import { conf } from '../../config/config';
+import { translateWords } from '../../functions/translator';
 
 function ProductList({ isProducts, products, loading, error, isBlur, isCart, page, limit }) {
   const dispatch = useDispatch();
@@ -70,7 +71,7 @@ function ProductList({ isProducts, products, loading, error, isBlur, isCart, pag
                       </div>
                       <div className='flex items-center'>
                         <FontAwesomeIcon className='ml-1 text-slate-600 dark:text-gray-300' icon={faAddressBook} />
-                        <h5 className='text-sm lg:text-lg md:text-base'>دسته‌بندی: {product.genre}</h5>
+                        <h5 className='text-sm lg:text-lg md:text-base'>دسته‌بندی: {translateWords(product.genre)}</h5>
                       </div>
                       <div className='flex items-center'>
                         <FontAwesomeIcon className='ml-1 text-slate-600 dark:text-gray-300' icon={faStickyNote} />
