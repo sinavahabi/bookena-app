@@ -17,11 +17,19 @@ function SignUp({ isBlur }) {
   const submitBtn = useRef(null);
   const [passwordView, setPasswordView] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [isFormSubmitted, setIsFormSubmitted] = useState(false);
+  const [registerParams, setRegisterParams] = useState({
+    firstName: '',
+    lastName: '',
+    mobileNumber: '',
+    password: ''
+  });
 
   const [submitMessage, setSubmitMessage] = useState({
     successMessage: false,
     errorMessage: false,
-    alreadyRegisteredMessage: false
+    alreadyRegisteredMessage: false,
+    unknownErrorMessage: false
   });
 
   const [isFocused, setIsFocused] = useState({
@@ -32,7 +40,7 @@ function SignUp({ isBlur }) {
   });
 
   const { form, formValidation } = useForm();
-  const { loading, error, saveInfo } = useFetch('/users/register', 'POST');
+  const { data, loading, error } = useFetch({ url: '/users/register', method: 'POST', params: registerParams, sendRequest: isFormSubmitted });
 
   // Create a function to move each label related to its relevant input smoothly when the input element is focused in
   const inputFocusIn = (inputName) => {
@@ -80,24 +88,9 @@ function SignUp({ isBlur }) {
     inputAutoFocus(firstNameInput, lastNameInput, phoneInput, passwordInput);
   }, [firstNameInput, lastNameInput, phoneInput, passwordInput]);
 
-  // Create a function to handle form submit process
-  const handleSubmit = (event, firstNameInput, lastNameInput, phoneInput, passwordInput) => {
-    event.preventDefault();
-    inputAutoFocus(firstNameInput, lastNameInput, phoneInput, passwordInput);
-
-    // Handle sign-up form behvaior
-    const signUpForm = form.filter(item => item.name !== 'confirmPass');
-
-    if (signUpForm.every(item => item.isDone === true)) {
-      // All good here!
-      saveInfo({
-        firstName: firstNameInput.current.value,
-        lastName: lastNameInput.current.value,
-        mobileNumber: phoneInput.current.value,
-        password: passwordInput.current.value
-      });
-
-      if (error) {
+  useEffect(() => {
+    if (isFormSubmitted) {
+      if (data.responseStatus === 201) {
         setSubmitMessage(prevState => ({
           ...prevState,
           alreadyRegisteredMessage: false,
@@ -106,8 +99,41 @@ function SignUp({ isBlur }) {
 
         submitBtn.current.disabled = true;
         // Redirect to sign-in page after one second delay in successful submission
-        !loading && setTimeout(() => navigate("/sign-in"), 2000);
+        setTimeout(() => navigate("/sign-in"), 2000);
       }
+      else if (data.responseStatus === 409) {
+        setSubmitMessage(prevState => ({
+          ...prevState,
+          errorMessage: false,
+          alreadyRegisteredMessage: true
+        }));
+      } else if (data.responseStatus !== 0) {
+        setSubmitMessage(prevState => ({
+          ...prevState,
+          unknownErrorMessage: true,
+          alreadyRegisteredMessage: false
+        }));
+      }
+      setIsFormSubmitted(false);
+    }
+  }, [data.responseStatus, isFormSubmitted]);
+
+  // Create a function to handle form submit process
+  const handleSubmit = (event, firstNameInput, lastNameInput, phoneInput, passwordInput) => {
+    event.preventDefault();
+    inputAutoFocus(firstNameInput, lastNameInput, phoneInput, passwordInput);
+    // Handle sign-up form behvaior
+    const signUpForm = form.filter(item => item.name !== 'confirmPass');
+
+    if (signUpForm.every(item => item.isDone === true)) {
+      // All good here!
+      setRegisterParams({
+        firstName: firstNameInput.current.value,
+        lastName: lastNameInput.current.value,
+        mobileNumber: phoneInput.current.value,
+        password: passwordInput.current.value
+      });
+      setIsFormSubmitted(true);
     } else {
       // When all form inputs values are not valid
       setSubmitMessage(prevState => ({
@@ -128,7 +154,7 @@ function SignUp({ isBlur }) {
         submitBtn.current.disabled = false;
       }, 3000);
     }
-  }
+  };
 
   const modalChildren = (
     <main className='smaller'>
@@ -181,7 +207,7 @@ function SignUp({ isBlur }) {
             <Message type={'error'} text={'فرم را به شکل صحیح پر نمایید!'} size={'small'} /> :
             submitMessage.alreadyRegisteredMessage ?
               <Message type={'error'} text={'این شماره تماس قبلا ثبت شده است!'} size={'medium'} /> :
-              error ?
+              submitMessage.unknownErrorMessage ?
                 <Message type={'error'} text={'در ثبت نام شما خطایی رخ داده است!'} size={'small'} /> :
                 null}
         </div>
@@ -261,7 +287,7 @@ function SignUp({ isBlur }) {
                 {form[3].errStatus ? <div className='text-red-400 mt-3 text-center smaller flex justify-center items-center flex-wrap'>{form[3].errorMessage}</div> : null}
               </div>
               <div className='sign-up-btn-container flex justify-center items-center flex-wrap'>
-                <button type='submit' ref={submitBtn} className='btn btn-success smaller w-2/5 flex justify-center items-center'>
+                <button type='submit' disabled={loading} ref={submitBtn} className='btn btn-success smaller w-2/5 flex justify-center items-center'>
                   {loading ?
                     <svg className="spinner" viewBox="0 0 50 50">
                       <circle className="path" cx="25" cy="25" r="20" fill="none" strokeWidth="5"></circle>

@@ -8,11 +8,12 @@ import Message from '../../components/Message/Message';
 import { NavLink } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCalendarDay, faCircleCheck, faDownload } from '@fortawesome/free-solid-svg-icons';
+import { decryption } from '../../token/token';
 
 function Bookshelf({ isBlur }) {
-  const currentUserId = useSelector(state => state.currentUser.id);
-  const { data, loading } = useFetch(currentUserId ? `/users/${currentUserId}` : '', 'GET');
-  const { cartItems: boughtProducts } = data || {};
+  const currentUser = useSelector(state => state.currentUser);
+  const { data, loading, error } = useFetch({ url: `/cart/find-by-userid/1/50?userid=${currentUser.id}`, headers: { Authorization: `Bearer ${decryption('E1166534BFBC8', 'jt')}` } });
+  const { cartItems: boughtProducts } = data?.data?.filter(item => item.status === "PAID") || [];
 
   const convertPriceFormat = result => String(result).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 

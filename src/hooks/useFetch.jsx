@@ -1,64 +1,94 @@
-import { useEffect, useState } from 'react';
-import { instance as axiosInstance } from "../api/axios";
+import { useState, useEffect } from "react";
+import axiosInstance from '../api/axios';
+import { isAxiosError } from 'axios';
 
-export function useFetch(url, method) {
-  const [data, setData] = useState([]);
+export function useFetch({ url, method = "GET", headers = {}, params = {}, sendRequest = true }) {
+  const [data, setData] = useState({ responseStatus: 0, data: {}, message: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [sendData, setSendData] = useState({});
-  const [isTriggered, setIsTriggered] = useState(false);
-
-  const saveInfo = info => {
-    setSendData(info);
-    setIsTriggered(true);
-  };
 
   useEffect(() => {
-    const fetchData = async (url, sendData) => {
+    const fetchData = async (url) => {
+      let response = null;
       try {
-        // Show loading... message
         setLoading(true);
-
-        let response;
-        // Wait for the response
         switch (method) {
-          case 'POST':
+          case "POST":
             response = await axiosInstance.post(url, {
-              ...sendData
+              ...params
             }, {
               headers: {
-                "Content-Type": "application/json"
+                ...headers
               }
             });
-            setData(response.data);
             break;
-          case 'PUT':
-            response = await axiosInstance.put(url, sendData);
-            setData(response.data);
+          case "PUT":
+            console.log('PUT method called');
+            // handle PUT request if needed
+            break;
+          case "DELETE":
+            console.log('DELETE method called');
+            // handle DELETE request if needed
             break;
           default:
-            response = await axiosInstance.get(url);
-            setData(response.data);
+            response = await axiosInstance.get(url, { params });
             break;
         }
 
-        // Stop showing loading... or error messages
-        setLoading(false);
-        setError(null);
+        if (response) {
+          if (response.status >= 200 && response.status < 300) {
+            setData({
+              responseStatus: response.status,
+              data: response.data,
+              message: 'Request was successful'
+            });
+          } else {
+            setError(new Error(`Error: ${response.status} - ${response.statusText}`));
+            setData({
+              responseStatus: response.status,
+              data: response?.data || {},
+              message: `Error: ${response.status} - ${response.statusText}`
+            });
+          }
+        } else {
+          // If no response, handle appropriately (like a timeout or connection error)
+          setError(new Error("No response from server"));
+          setData({
+            responseStatus: 0,
+            data: {},
+            message: "No response from server"
+          });
+        }
       } catch (error) {
-        // Stop showing loading... message and start showing error message
+        if (isAxiosError(error)) {
+          setError(error);
+          setData({
+            responseStatus: error.response?.status || 0,
+            data: response?.data || {},
+            message: error.message
+          });
+        } else if (error instanceof Error) {
+          setError(error);
+          setData({
+            responseStatus: 0,
+            data: {},
+            message: error.message
+          });
+        } else {
+          setError(new Error("An unknown error occurred"));
+          setData({
+            responseStatus: 0,
+            data: {},
+            message: "An unknown error occurred"
+          });
+        }
+      } finally {
         setLoading(false);
-        setError(error.message);
       }
     };
 
-    if (method === 'GET') {
-      fetchData(url);
-    } else {
-      isTriggered && fetchData(url, sendData);
-    }
+    if (sendRequest) fetchData(url);
+  }, [url, sendRequest, method]);
 
-  }, [url, method, sendData, isTriggered]);
-
-  return { data, loading, error, saveInfo };
+  return { data, loading, error };
 }

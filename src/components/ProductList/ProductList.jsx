@@ -26,7 +26,16 @@ function ProductList({ isProducts, products, loading, error, isBlur, isCart, pag
   }, [isProducts]);
 
   useEffect(() => {
-    setItems(page && limit ? products?.filter(item => item.id > (limit * page - limit) && item.id <= (limit * page)) : products);
+    if (Array.isArray(products)) {
+      setItems(
+        page && limit
+          ? products.filter(item => item.id > (limit * page - limit) && item.id <= (limit * page))
+          : products
+      );
+    } else {
+      console.warn("Warning: products is not an array. Defaulting to empty array.");
+      setItems([]);
+    }
   }, [page, limit, products]);
 
   // Create a function to add cart items to user cart

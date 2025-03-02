@@ -11,7 +11,8 @@ function Home({ isBlur }) {
   const [pageNum, setPageNum] = useState(1);
 
   // Fetch the data using custom hook called "useFetch"
-  const { data: products, loading, error } = useFetch('/products/1/50', 'GET');
+  const { data, loading, error } = useFetch({ url: '/products/1/50' });
+  const { data: products } = data;
 
   return (
     <section>

@@ -16,10 +16,14 @@ function SignIn() {
   const phoneInput = useRef(null);
   const passwordInput = useRef(null);
   const submitBtn = useRef(null);
-  const [user, setUser] = useState();
   const [passwordView, setPasswordView] = useState(false);
   const [formStage, setFormStage] = useState(decryption('B7BE2BFB64C56BD3', 'umn')?.length > 0 ? true : false);
   const [isHovered, setIsHovered] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [userParams, setUserParams] = useState({
+    mobileNumber: '',
+    password: ''
+  });
 
   const [isFocused, setIsFocused] = useState({
     phone: false,
@@ -29,13 +33,13 @@ function SignIn() {
   const [submitMessage, setSubmitMessage] = useState({
     successMessage: false,
     errorMessage: false,
-    UserNotFoundMessage: false
+    UserNotFoundMessage: false,
+    unknownErrorMessage: false
   });
 
   const { form, formValidation } = useForm();
-  const { data: usersData, error: userError } = useFetch(phoneInput?.current?.value?.length === 10 ? `/users/${phoneInput?.current?.value}` : 'products/1', 'GET');
-  const { data: result, saveInfo } = useFetch('/users/login', 'POST');
-
+  const { data, loading } = useFetch({ url: `/users/${phoneInput?.current?.value?.length === 10 ? phoneInput?.current?.value : decryption('B7BE2BFB64C56BD3', 'umn')}`, sendRequest: (!formStage && isSubmitted) || formStage });
+  const { data: result, loading: resultLoading } = useFetch({ url: '/users/login', method: 'POST', params: userParams, sendRequest: formStage && isSubmitted });
   // Create a function to move each label related to its relevant input smoothly when the input element is focused in
   const inputFocusIn = (inputName) => {
     setIsFocused(prevState => ({
@@ -82,80 +86,99 @@ function SignIn() {
     }
   }, [phoneInput, passwordInput, form, formStage]);
 
+  useEffect(() => {
+    if (isSubmitted) {
+      if (!formStage) {
+        // Find current user data if the number existed in current stage (first stage)!
+        if (data.responseStatus === 200) {
+          // When a user is found based on inserted phone number
+          encryption('B7BE2BFB64C56BD3', 'umn', phoneInput?.current?.value);
+          setFormStage(true);
+
+          setSubmitMessage(prevState => ({
+            ...prevState,
+            UserNotFoundMessage: false,
+            unknownErrorMessage: false
+          }));
+        } else if (data.responseStatus === 404) {
+          // When user is not found based on inserted phone number
+          setSubmitMessage(prevState => ({
+            ...prevState,
+            UserNotFoundMessage: true,
+            unknownErrorMessage: false
+          }));
+        } else if (data.responseStatus !== 0) {
+          setSubmitMessage(prevState => ({
+            ...prevState,
+            UserNotFoundMessage: false,
+            unknownErrorMessage: true
+          }));
+        }
+      } else {
+        if (result.responseStatus === 200) {
+          // When password matches with the inserted phone number
+          submitBtn.current.disabled = true;
+          setSubmitMessage(prevState => ({
+            ...prevState,
+            successMessage: true,
+            UserNotFoundMessage: false,
+            errorMessage: false,
+            unknownErrorMessage: false
+          }));
+
+          // Redirect to home page after two second delay in successful submission
+          setTimeout(() => {
+            encryption('D4B7EF6F8553C18E', 'uid', JSON.stringify(data.data.id));
+            encryption('E1166534BFBC8', 'jt', JSON.stringify(result.data.token));
+            const { id, firstName, lastName, mobileNumber, role, imgUrl } = data.data;
+            dispatch(userActions.getCurrentUser({ id, firstName, lastName, mobileNumber, role, imgUrl }));
+            navigate("/")
+          }, 2000);
+        } else if (result.responseStatus === 401) {
+          // When password doesn't match with the inserted phone number
+          setSubmitMessage(prevState => ({
+            ...prevState,
+            errorMessage: true,
+            unknownErrorMessage: false
+          }));
+          submitBtn.current.disabled = true;
+
+          setTimeout(() => {
+            setSubmitMessage(prevState => ({
+              ...prevState,
+              errorMessage: false
+            }));
+            submitBtn.current.disabled = false;
+          }, 3000);
+        } else if (result.responseStatus !== 0) {
+          setSubmitMessage(prevState => ({
+            ...prevState,
+            errorMessage: false,
+            unknownErrorMessage: true
+          }));
+        }
+      }
+      setIsSubmitted(false);
+    }
+  }, [formStage, isSubmitted, data.responseStatus]);
+
   // Create a function to handle form first stage submit process
   const handleStageOne = (event, phoneInput) => {
     event.preventDefault();
     phoneInputFocus(phoneInput);
-
-    // Find current user data if the number existed in current stage (first stage)!
-    if (form[2].isDone && Object.keys(usersData)?.includes("mobileNumber")) {
-      // When a user is found based on inserted phone number
-      setUser(usersData);
-      encryption('B7BE2BFB64C56BD3', 'umn', phoneInput?.current?.value);
-      setFormStage(true);
-
-      setSubmitMessage(prevState => ({
-        ...prevState,
-        UserNotFoundMessage: false
-      }));
-    } else {
-      // When user is not found based on inserted phone number
-      setSubmitMessage(prevState => ({
-        ...prevState,
-        UserNotFoundMessage: true
-      }));
-    }
+    if (form[2].isDone) setIsSubmitted(true);
   };
 
   // Create a function to handle form second stage submit process
   const handleStageTwo = (event, passwordInput) => {
     event.preventDefault();
     passwordInputFocus(passwordInput);
-    saveInfo({
-      mobileNumber: user.mobileNumber,
-      password: passwordInput.current.value
-    })
-
-    if (form[3].isDone && Object.keys(result)?.includes('token')) {
-      // When password matches with the inserted phone number
-      submitBtn.current.disabled = true;
-      // Redirect to home page after two second delay in successful submission
-      !userError && setTimeout(() => navigate("/"), 2000);
-
-      setSubmitMessage(prevState => ({
-        ...prevState,
-        successMessage: true,
-        UserNotFoundMessage: false
-      }));
-
-      setTimeout(() => {
-        if (!userError) {
-          encryption('D4B7EF6F8553C18E', 'uid', JSON.stringify(user?.id));
-          encryption('E1166534BFBC8', 'jt', JSON.stringify(result.token));
-          console.log(user);
-          const { id, firstName, lastName, mobileNumber, role } = user;
-          dispatch(userActions.loggedIn({ id, firstName, lastName, mobileNumber, role }));
-        }
-      }, 2000);
-    } else {
-      // When password doesn't match with the inserted phone number
-      setSubmitMessage(prevState => ({
-        ...prevState,
-        errorMessage: true,
-        UserNotFoundMessage: false
-      }));
-
-      submitBtn.current.disabled = true;
-
-      setTimeout(() => {
-        setSubmitMessage(prevState => ({
-          ...prevState,
-          errorMessage: false,
-          UserNotFoundMessage: false
-        }));
-
-        submitBtn.current.disabled = false;
-      }, 3000);
+    if (form[3].isDone) {
+      setUserParams({
+        mobileNumber: phoneInput.current?.value?.length === 10 ? phoneInput.current.value : decryption('B7BE2BFB64C56BD3', 'umn'),
+        password: passwordInput.current.value
+      });
+      setIsSubmitted(true);
     }
   };
 
@@ -169,7 +192,7 @@ function SignIn() {
     <main>
       <div className="relative flex justify-center items-center flex-wrap">
         <div className={`submit-success ${submitMessage.successMessage ? 'show' : ''}`}>
-          {(submitMessage.successMessage && !userError) && <Message type={'success'} text={'ورود موفقیت آمیز بود!'} size={'small'} />}
+          {submitMessage.successMessage && <Message type={'success'} text={'ورود موفقیت آمیز بود!'} size={'small'} />}
         </div>
       </div>
       <div className="relative flex justify-center items-center flex-wrap">
@@ -180,7 +203,7 @@ function SignIn() {
               <Message type={'error'} text={'این شماره تماس ثبت نشده است!'} size={'medium'} /> :
               null}
         </div>
-        {/* {userError && <p className='text-red-400 medium absolute top-28 text-center'>خطایی رخ داده است! درحال حاضر امکان ورود به حساب کاربری خود را ندارید!</p>} */}
+        {submitMessage.unknownErrorMessage && <p className='text-red-400 medium absolute top-28 text-center'>خطایی رخ داده است! درحال حاضر امکان ورود به حساب کاربری خود را ندارید!</p>}
       </div>
       <section className='h-screen lg:w-96 md:w-80 sm:w-72 w-64 mx-auto flex flex-col justify-center items-center flex-wrap'>
         <div className='sign-in w-full'>
@@ -228,7 +251,7 @@ function SignIn() {
                 {form[3].errStatus ? <div className='text-red-400 mt-3 text-center smaller flex justify-center items-center flex-wrap'>{form[3].errorMessage}</div> : null}
               </div>}
               <div className='sign-in-btn-container flex justify-center items-center flex-wrap'>
-                <button type='submit' ref={submitBtn} className={`${form[2].isDone || decryption('B7BE2BFB64C56BD3', 'umn')?.length > 0 ? 'opacity-100' : 'opacity-60'} btn btn-primary smaller w-4/5 flex justify-center items-center`}>
+                <button type='submit' disabled={loading || resultLoading} ref={submitBtn} className={`${form[2].isDone || decryption('B7BE2BFB64C56BD3', 'umn')?.length > 0 ? 'opacity-100' : 'opacity-60'} btn btn-primary smaller w-4/5 flex justify-center items-center`}>
                   {
                     formStage
                       ? 'ورود'

@@ -18,7 +18,7 @@ function Search({ isBlur }) {
   const [pageNum, setPageNum] = useState(1);
 
   // Fetch the data using custom hook called "useFetch"
-  const { data, loading, error } = useFetch(`/products/search/1/50?q=${translateWordsToEn(query)}`, 'GET');
+  const { data, loading, error } = useFetch({ url: `/products/search/1/50?q=${translateWordsToEn(query)}` });
 
   // const searchedProducts = data.filter(product => {
   //   // Search queries will only happen between following properties
@@ -34,8 +34,8 @@ function Search({ isBlur }) {
     <section>
       <h3 className='large'>نتایج جستجو برای: "{query}"</h3>
       <br />
-      <ProductList isProducts={false} products={data} loading={loading} error={error} isBlur={isBlur} isCart={false} />
-      <Pagination totalCount={data?.length} limit={pageLimit} pageNum={pageNum} setPageNum={setPageNum} isBlur={isBlur} />
+      <ProductList isProducts={false} products={data?.data} loading={loading} error={error} isBlur={isBlur} isCart={false} />
+      <Pagination totalCount={data?.data?.length} limit={pageLimit} pageNum={pageNum} setPageNum={setPageNum} isBlur={isBlur} />
     </section>
   );
 }

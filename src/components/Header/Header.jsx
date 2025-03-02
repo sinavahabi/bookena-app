@@ -8,7 +8,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { blurActions } from '../../store/blur-slice';
 import { filterActions } from '../../store/filter-slice';
 import { useFetch } from '../../hooks/useFetch';
-import { encryption } from '../../token/token';
+import { decryption, encryption } from '../../token/token';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHome, faFilter, faUserFriends, faUserCheck, faSignIn, faSignOut, faBars, faUserCircle, faShoppingCart, faShoppingBasket } from '@fortawesome/free-solid-svg-icons';
 import { userActions } from '../../store/user-slice';
@@ -18,15 +18,15 @@ function Header() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const currentCartItems = useSelector(state => state.cart.cartItems);
-  const isUserLoggedIn = useSelector(state => state.currentUser.mobileNumber ? state.currentUser.mobileNumber : false);
-  const currentUsername = useSelector(state => state.currentUser.mobileNumber);
+  const isUserLoggedIn = useSelector(state => state.currentUser.id ? state.currentUser.id : false);
+  const currentUser = useSelector(state => state.currentUser);
   const userInfoRef = useRef(null);
   const [userLabelWidth, setUserLabelWidth] = useState(144);
   const [show, setShow] = useState(false);
   const [successLogout, setSuccessLogout] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState(null);
-  const { data: userInfo, error: userError } = useFetch(currentUsername ? `/users/${currentUsername}` : '', 'GET');
-  console.log(userInfo)
+  const [sendRequest, setSendRequest] = useState(false);
+  const { data, loading, error } = useFetch({ url: "/users/logout", method: "POST", params: {}, headers: { Authorization: `Bearer ${decryption('E1166534BFBC8', 'jt')}` }, sendRequest });
 
   useEffect(() => {
     const handleCheckbox = () => {
@@ -64,13 +64,15 @@ function Header() {
 
   // Create a function to handle user logout
   const logOut = async () => {
-    if (!userError) {
+    setSendRequest(true);
+    if (!error && data.responseStatus === 200) {
       setSuccessLogout(true);
 
       setTimeout(() => {
         dispatch(userActions.loggedOut());
         encryption('D4B7EF6F8553C18E', 'uid', '');
         encryption('B7BE2BFB64C56BD3', 'umn', '');
+        encryption('E1166534BFBC8', 'jt', '');
         dispatch(cartActions.removeAll());
         navigate('/');
       }, 2000);
@@ -131,7 +133,7 @@ function Header() {
                 className='btn hover:btn-dark focus:ring-0 focus:ring-offset-0 rounded-none'
                 onMouseOver={() => setUserLabelWidth(userInfoRef.current?.clientWidth)}
               >
-                {`${userInfo?.firstName || 'کاربر'} ${userInfo?.lastName || 'نامشخص'}`}
+                {loading ? "در حال انتظار..." : `${currentUser?.firstName || 'کاربر'} ${currentUser?.lastName || 'نامشخص'}`}
               </button>
               <div className='user-profile-info hidden'>
                 <section className='relative'>

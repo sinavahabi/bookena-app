@@ -7,16 +7,18 @@ const userSlice = createSlice({
     id: null,
     firstName: null,
     lastName: null,
-    mobileNumber: Number(decryption('B7BE2BFB64C56BD3', 'umn')) || null,
-    role: null
+    mobileNumber: null,
+    role: null,
+    imgUrl: null
   },
   reducers: {
-    loggedIn(state, action) {
+    getCurrentUser(state, action) {
       state.id = action.payload.id;
       state.firstName = action.payload.firstName;
       state.lastName = action.payload.lastName;
       state.mobileNumber = action.payload.mobileNumber;
       state.role = action.payload.role;
+      state.imgUrl = action.payload.imgUrl;
     },
     loggedOut(state) {
       state.id = null;
@@ -24,6 +26,7 @@ const userSlice = createSlice({
       state.lastName = null;
       state.mobileNumber = null;
       state.role = null;
+      state.imgUrl = null;
     }
   }
 });

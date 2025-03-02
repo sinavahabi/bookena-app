@@ -18,8 +18,9 @@ function Product({ isBlur }) {
   const location = useLocation();
   const dispatch = useDispatch();
   const currentCartItems = useSelector(state => state.cart.cartItems);
-  const { data: product, loading, error } = useFetch(`/products/${productId}`, 'GET');
-  const { data: products } = useFetch('/products/1/50', 'GET');
+  const { data, loading, error } = useFetch({ url: `/products/${productId}` });
+  const product = data.data;
+  const { data: products } = useFetch({ url: '/products/1/50' });
   const isUserLoggedIn = useSelector(state => state.currentUser.id ? state.currentUser.id : false);
   const isItemInCart = currentCartItems.some(item => item.id === product.id);
   const itemQuantity = currentCartItems.find(item => item.id === product.id)?.quantity || 0;
@@ -132,8 +133,8 @@ function Product({ isBlur }) {
                 {!isFromBookshelf
                   ? previousPath === '/' || isHomePage || decryption('126D9EB673FD4F19', 'hp')?.length === 4
                     ? <button
-                      disabled={Number(productId) === products?.length ? true : false}
-                      className={`btn hover:bg-slate-500 hover:text-white btn-circle w-8 h-8 medium ${Number(productId) === products?.length ? 'opacity-60 cursor-not-allowed' : 'opacity-100 cursor-pointer'}`}
+                      disabled={Number(productId) === products?.data?.length ? true : false}
+                      className={`btn hover:bg-slate-500 hover:text-white btn-circle w-8 h-8 medium ${Number(productId) === products?.data?.length ? 'opacity-60 cursor-not-allowed' : 'opacity-100 cursor-pointer'}`}
                       onClick={() => {
                         navigate(`${location.pathname.match(/\/(.*?)\//g)}${Number(productId) + 1}`);
                         setIsHomePage(true);
