@@ -1,35 +1,128 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import './App.scss';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import SharedLayout from './pages/SharedLayout';
+import NotFound from './pages/404';
+import AboutUs from './pages/AboutUs';
+import Cart from './pages/Cart';
+import Library from './pages/Library';
+import ChangePWD from './pages/ChangePWD';
+import Dashboard from './pages/Dashboard';
+import Home from './pages/Home';
+import ProductPage from './pages/ProductPage';
+import ProductsPage from './pages/ProductsPage';
+import Search from './pages/Search';
+import Filters from './pages/Filters';
+import PrivateRoute from './pages/PrivateRoute';
+import ProtectedRoute from './pages/ProtectedRoute';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import { useSelector } from 'react-redux';
+import { useFetch } from './hooks/useFetch';
+import { decryption } from './token/security';
+import { useDispatch } from 'react-redux';
+import { userActions } from './store/user-slice';
+import { useEffect, useState } from 'react';
+import { secretKeys } from './conf/token';
+import { MainLoading } from './components/Loading';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const dispatch = useDispatch();
+  const { data, loading, error, refetch } = useFetch({ url: '/users/current-user', headers: { Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}` } });
+  const { id, firstName, lastName, mobileNumber, role, imgUrl } = data.data;
+  const auth = useSelector(state => state.currentUser.isAuthenticated);
+  const [isAuthenticated, setIsAuthenticated] = useState(true);
+
+  useEffect(() => {
+    // Trigger a refetch when auth changes
+    refetch();
+  }, [auth]);
+
+  useEffect(() => {
+    const { responseStatus } = data;
+    if (responseStatus !== 0) {
+      if (responseStatus === 200) {
+        setIsAuthenticated(true);
+        dispatch(userActions.getCurrentUser({ id, firstName, lastName, mobileNumber, role, imgUrl }));
+      } else {
+        setIsAuthenticated(false);
+      }
+    }
+  }, [data, id, firstName, lastName, mobileNumber, role, imgUrl, dispatch]);
+
+  if (loading) return <MainLoading loader={loading} />
+  if (error && (data.message === "Network Error" || data.message === "Internet Disconnected Error")) return <Error message={'خطا در برقراری ارتباط با سرور'} />
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <main className={`bookshop-app ${decryption(secretKeys.darkMode, 'dm') === 'true' ? 'dark' : 'light'}`}>
+      <div className='app dark:bg-zinc-800 dark:text-white'>
+        <ToastContainer pauseOnHover={false} pauseOnFocusLoss={false} />
+        <BrowserRouter>
+          <Routes>
+            <Route path='/' element={<SharedLayout />}>
+              {/* Public routes */}
+              <Route index element={<Home />} />
+              <Route path='/search' element={<Search />} />
+              <Route path='/filters' element={<Filters />} />
+              <Route path='/products' element={<ProductsPage />} />
+              <Route path='/products/:productId' element={<ProductPage />} />
+              <Route path='/about-us' element={<AboutUs />} />
+              {/* Private routes */}
+              <Route
+                path='/dashboard'
+                element={
+                  <PrivateRoute isAuthenticated={isAuthenticated}>
+                    <Dashboard />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path='/cart'
+                element={
+                  <PrivateRoute isAuthenticated={isAuthenticated}>
+                    <Cart />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path='/library'
+                element={
+                  <PrivateRoute isAuthenticated={isAuthenticated}>
+                    <Library />
+                  </PrivateRoute>
+                }
+              />
+            </Route>
+            {/* Protected routes */}
+            <Route
+              path='/change-password'
+              element={
+                <ProtectedRoute isAuthenticated={isAuthenticated}>
+                  <ChangePWD />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path='/register'
+              element={
+                <ProtectedRoute isAuthenticated={isAuthenticated}>
+                  <Register />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path='/login'
+              element={
+                <ProtectedRoute isAuthenticated={isAuthenticated}>
+                  <Login />
+                </ProtectedRoute>
+              }
+            />
+            <Route path='*' element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    </main>
+  );
 }
 
-export default App
+export default App;
