@@ -1,6 +1,6 @@
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { cartActions } from '../../store/cart-slice';
+import { cartActions } from '../store/cart-slice';
 import { conf } from '../conf/config';
 import { translateWords } from '../functions/translator';
 import generateNumbers from '../functions/generateNumbers';

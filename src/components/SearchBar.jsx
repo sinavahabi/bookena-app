@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
-import { decryption, encryption } from '../../token/token';
+import { decryption, encryption } from '../token/security';
 import { secretKeys } from '../conf/token';
 import { toast } from 'react-toastify';
 import BedtimeRoundedIcon from '@mui/icons-material/BedtimeRounded';

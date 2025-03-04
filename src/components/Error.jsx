@@ -1,4 +1,4 @@
-import errorImg from '../../assets/images/error.png';
+import errorImg from '../assets/images/error.png';
 import ReportProblemRoundedIcon from '@mui/icons-material/ReportProblemRounded';
 
 function Error({ message }) {

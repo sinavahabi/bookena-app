@@ -1,6 +1,6 @@
 import './Footer.scss';
 import { NavLink } from 'react-router-dom';
-import copyrightImg from '../../assets/images/copyright.png';
+import copyrightImg from '../assets/images/copyright.png';
 import { useState } from 'react';
 import { translateDate } from '../functions/translator';
 import TodayRoundedIcon from '@mui/icons-material/TodayRounded';

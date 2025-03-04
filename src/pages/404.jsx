@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import notFoundImg from '../../assets/images/404.png';
+import notFoundImg from '../assets/images/404.png';
 import ReportProblemRoundedIcon from '@mui/icons-material/ReportProblemRounded';
 
 function NotFound() {
