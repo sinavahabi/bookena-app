@@ -34,7 +34,7 @@ function Footer({ isBlur }) {
           </li>
           <li className={`${isHovered ? 'hovered' : ''} underline hover:no-underline`} onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
             <KeyboardArrowLeftRoundedIcon className='ml-2 footer-icon opacity-0 transition-opacity' />
-            <NavLink className='footer-products-link' to='/'>کتاب‌ها</NavLink>
+            <NavLink className='footer-products-link' to='/products'>کتاب‌ها</NavLink>
           </li>
           <li className={`${isHovered ? 'hovered' : ''} underline hover:no-underline`} onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
             <KeyboardArrowLeftRoundedIcon className='ml-2 footer-icon opacity-0 transition-opacity' />

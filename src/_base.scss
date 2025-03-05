@@ -5,14 +5,23 @@
   html {
     font-family: $font-vazir;
     font-size: 1rem;
+    scroll-behavior: smooth;
 
     header,
     h2 {
-      font-family: $font-sahel;
+      font-family: $font-sahel !important;
+    }
+
+    body {
+      overflow-x: hidden;
     }
 
     .phone-elem {
       font-family: $font-fira;
+    }
+
+    .sahel {
+      font-family: $font-sahel !important;
     }
   }
 }

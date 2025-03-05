@@ -1,7 +1,55 @@
 @import "./main";
+@import "./animations";
 @tailwind components;
 
 @layer components {
+
+  // *** Loading animation ***
+  .spinner {
+    animation: loading-rotate 2s linear infinite;
+    width: 28px;
+    height: 28px;
+
+    & .path {
+      stroke: $color-white;
+      stroke-linecap: round;
+      animation: circle-load 1.5s ease-in-out infinite;
+
+      &-dark {
+        stroke: $color-dark;
+        stroke-linecap: round;
+        animation: circle-load 1.5s ease-in-out infinite;
+      }
+    }
+  }
+
+  @media screen and (max-width: 1024px) {
+    .spinner {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .spinner {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  @media screen and (max-width: 480px) {
+    .spinner {
+      width: 12px;
+      height: 12px;
+    }
+  }
+
+  .main-loader {
+    width: 15px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    animation: loader 1s infinite linear alternate;
+  }
 
   // List item components
   .dropdown-item {

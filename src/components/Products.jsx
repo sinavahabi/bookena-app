@@ -1,10 +1,12 @@
-import { NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { cartActions } from '../store/cart-slice';
 import { conf } from '../conf/config';
+// import { secretKeys } from '../conf/token';
 import { translateWords } from '../functions/translator';
+// import { encryption, decryption } from '../token/security';
 import generateNumbers from '../functions/generateNumbers';
-import ProductsLoading from './Preview/ProductsLoading';
+import ProductsLoading from './ProductsLoading';
 import ModeRoundedIcon from '@mui/icons-material/ModeRounded';
 import ClassRoundedIcon from '@mui/icons-material/ClassRounded';
 import AutoStoriesRoundedIcon from '@mui/icons-material/AutoStoriesRounded';
@@ -14,11 +16,10 @@ import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import AddShoppingCartRoundedIcon from '@mui/icons-material/AddShoppingCartRounded';
 import RemoveRoundedIcon from '@mui/icons-material/RemoveRounded';
 
-function ProductList({ products, loading }) {
+function ProductList({ data, loading }) {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
   const location = useLocation();
-  console.log(dispatch, navigate, location)
+  // console.log(dispatch, navigate, location)
   const { cartItems: currentCartItems } = useSelector(state => state.cart);
   const isUserLoggedIn = useSelector(state => state.currentUser.isAuthenticated);
 
@@ -40,15 +41,14 @@ function ProductList({ products, loading }) {
   // };
 
   // <div className={`products hover:rotate-3 transition dark:shadow-lg dark:shadow-zinc-700 shadow-2xl shadow-zinc-400 rounded-lg h-9/12 min-w-250 w-3/5 mx-auto sm:w-full ${isCart ? 'bg-white dark:bg-zinc-800' : ''}`} key={id}>
-
   return (
     <main className='main container mx-auto'>
       <div className='grid xl:grid-cols-4 lg:grid-cols-3 sm:grid-cols-2 gap-8 mt-2'>
         {loading
-          ? generateNumbers(0, 8).map(number => <ProductsLoading key={number} />)
-          : products?.map(product => {
+          ? generateNumbers(1, 8).map(number => <ProductsLoading key={number} />)
+          : data.responseStatus !== 0 && data.data.products?.map(product => {
             const { id, imageUrl, title, author, genre, pages, price, publishedYear } = product;
-            const isItemInCart = currentCartItems.productIds.include(id);
+            const isItemInCart = currentCartItems.productIds.includes(id);
             return (
               <div className='products hover:rotate-3 transition dark:shadow-lg dark:shadow-zinc-700 shadow-2xl shadow-zinc-400 rounded-lg h-9/12 min-w-250 w-3/5 mx-auto sm:w-full' key={id}>
                 <h2 dir='ltr' className='large px-2 font-medium text-center text-white bg-gray-500 py-2 rounded-t-lg truncate'>{title}</h2>
@@ -114,6 +114,10 @@ function ProductList({ products, loading }) {
                           }}
                           className='btn btn-primary small cursor-pointer'
                         >نمایش بیشتر</span>} */}
+                    <NavLink
+                      to={`/products/${id}`} state={{ previousPath: location.pathname }}
+                      className='btn btn-primary small'
+                    >نمایش بیشتر</NavLink>
                   </div>
                 </div>
               </div>
@@ -123,5 +127,6 @@ function ProductList({ products, loading }) {
     </main>
   );
 }
+// onClick={() => location.pathname ? encryption(secretKeys.previousPath, 'pp', location.pathname) : encryption(secretKeys.previousPath, 'pp', decryption(secretKeys.previousPath, 'pp'))}
 
 export default ProductList;

@@ -2,8 +2,9 @@ import FirstPageRoundedIcon from '@mui/icons-material/FirstPageRounded';
 import LastPageRoundedIcon from '@mui/icons-material/LastPageRounded';
 import KeyboardDoubleArrowUpRoundedIcon from '@mui/icons-material/KeyboardDoubleArrowUpRounded';
 import KeyboardDoubleArrowDownRoundedIcon from '@mui/icons-material/KeyboardDoubleArrowDownRounded';
+import { CircularLoading } from './Loading';
 
-function Pagination({ totalCount, limit, pageNum, setPageNum }) {
+function Pagination({ totalCount, limit, pageNum, setPageNum, loading }) {
 
   // Calculate total number of pages
   const totalPages = Math.ceil(totalCount / limit);
@@ -44,8 +45,8 @@ function Pagination({ totalCount, limit, pageNum, setPageNum }) {
           className={`btn rounded-none focus:ring-offset-0 focus:ring-0 hover:bg-inherit hover:text-inherit sm:hover:bg-sky-300 sm:hover:text-white transition-all duration-300 ${pageNum === 1 ? 'opacity-60 cursor-not-allowed' : 'opacity-100 cursor-pointer'}`}
           onClick={() => setPageNum(pageNum - 1)}
         >
-          <LastPageRoundedIcon className='hidden sm:inline-block' />
-          <KeyboardDoubleArrowUpRoundedIcon className='visible sm:hidden' />
+          <LastPageRoundedIcon className='!hidden sm:!inline-block' />
+          <KeyboardDoubleArrowUpRoundedIcon className='!visible sm:!hidden' />
         </button>
         <ul className="flex justify-center items-center  flex-col sm:flex-row">
           {displayPages().map((page) => (
@@ -66,11 +67,13 @@ function Pagination({ totalCount, limit, pageNum, setPageNum }) {
           className={`btn rounded-none focus:ring-offset-0 focus:ring-0 hover:bg-inherit hover:text-inherit sm:hover:bg-sky-300 sm:hover:text-white transition-all duration-300 ${pageNum === totalPages ? 'opacity-60 cursor-not-allowed' : 'opacity-100 cursor-pointer'}`}
           onClick={() => setPageNum(pageNum + 1)}
         >
-          <FirstPageRoundedIcon className='hidden sm:inline-block' />
-          <KeyboardDoubleArrowDownRoundedIcon className='visible sm:hidden' />
+          <FirstPageRoundedIcon className='!hidden sm:!inline-block' />
+          <KeyboardDoubleArrowDownRoundedIcon className='!visible sm:!hidden' />
         </button>
       </div>
-      <div className='text-center mt-2'>محصولات: {totalCount} عدد</div>
+      <div className='flex justify-center items-center  mt-2'>
+        {loading ? <CircularLoading isDark /> : `محصولات: ${totalCount} عدد`}
+      </div>
     </footer>
   );
 }

@@ -93,14 +93,14 @@ const cartSlice = createSlice({
         state.status = 'failed';
         state.error = action.payload;
       })
-      .addCase(createAsyncThunk.pending, (state) => {
+      .addCase(createCart.pending, (state) => {
         state.status = 'loading';
       })
-      .addCase(createAsyncThunk.fulfilled, (state, action) => {
+      .addCase(createCart.fulfilled, (state, action) => {
         state.status = 'succeeded';
         state.cartItems.push(action.payload);
       })
-      .addCase(createAsyncThunk.rejected, (state, action) => {
+      .addCase(createCart.rejected, (state, action) => {
         state.status = 'failed';
         state.error = action.payload;
       });

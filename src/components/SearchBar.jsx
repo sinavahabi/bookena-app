@@ -39,7 +39,7 @@ function SearchBar() {
       navigate(`/search?q=${term}`);
       setTerm('');
     } else {
-      toast.warn('ابتدا عنوان جستجوی خود را وارد کنید', { position: 'bottom-left', autoClose: 2000 });
+      toast.warn('ابتدا عنوان جستجوی خود را وارد کنید', { position: 'bottom-left', autoClose: 2000, className: 'sahel' });
     }
   };
 

@@ -1,5 +1,5 @@
 import './App.scss';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import SharedLayout from './pages/SharedLayout';
 import NotFound from './pages/404';
 import AboutUs from './pages/AboutUs';
@@ -16,6 +16,7 @@ import PrivateRoute from './pages/PrivateRoute';
 import ProtectedRoute from './pages/ProtectedRoute';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Error from "./components/Error";
 import { useSelector } from 'react-redux';
 import { useFetch } from './hooks/useFetch';
 import { decryption } from './token/security';
@@ -24,13 +25,14 @@ import { userActions } from './store/user-slice';
 import { useEffect, useState } from 'react';
 import { secretKeys } from './conf/token';
 import { MainLoading } from './components/Loading';
+import { ToastContainer } from 'react-toastify';
 
 function App() {
   const dispatch = useDispatch();
   const { data, loading, error, refetch } = useFetch({ url: '/users/current-user', headers: { Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}` } });
   const { id, firstName, lastName, mobileNumber, role, imgUrl } = data.data;
   const auth = useSelector(state => state.currentUser.isAuthenticated);
-  const [isAuthenticated, setIsAuthenticated] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState('unauthorized');
 
   useEffect(() => {
     // Trigger a refetch when auth changes
@@ -41,10 +43,10 @@ function App() {
     const { responseStatus } = data;
     if (responseStatus !== 0) {
       if (responseStatus === 200) {
-        setIsAuthenticated(true);
+        setIsAuthenticated('authorized');
         dispatch(userActions.getCurrentUser({ id, firstName, lastName, mobileNumber, role, imgUrl }));
       } else {
-        setIsAuthenticated(false);
+        setIsAuthenticated('unauthorized');
       }
     }
   }, [data, id, firstName, lastName, mobileNumber, role, imgUrl, dispatch]);
@@ -56,7 +58,7 @@ function App() {
     <main className={`bookshop-app ${decryption(secretKeys.darkMode, 'dm') === 'true' ? 'dark' : 'light'}`}>
       <div className='app dark:bg-zinc-800 dark:text-white'>
         <ToastContainer pauseOnHover={false} pauseOnFocusLoss={false} />
-        <BrowserRouter>
+        <Router>
           <Routes>
             <Route path='/' element={<SharedLayout />}>
               {/* Public routes */}
@@ -119,7 +121,7 @@ function App() {
             />
             <Route path='*' element={<NotFound />} />
           </Routes>
-        </BrowserRouter>
+        </Router>
       </div>
     </main>
   );
