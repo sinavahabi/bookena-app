@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { cartActions } from '../store/cart-slice';
 import { conf } from '../conf/config';
 // import { secretKeys } from '../conf/token';
-import { translateWords } from '../functions/translator';
+import { translateNumbers, translateWords } from '../functions/translator';
 // import { encryption, decryption } from '../token/security';
 import generateNumbers from '../functions/generateNumbers';
 import ProductsLoading from './ProductsLoading';
@@ -65,12 +65,12 @@ function ProductList({ data, loading }) {
                   </div>
                   <div className='flex items-center'>
                     <AutoStoriesRoundedIcon className='ml-1 text-slate-600 dark:text-gray-300' />
-                    <p className='smaller'>تعداد صفحات: {pages}</p>
+                    <p className='smaller'>تعداد صفحات: {translateNumbers(pages)}</p>
                   </div>
                   <div className='flex items-center justify-between'>
                     <div className='flex justify-center items-center flex-wrap'>
                       <AttachMoneyRoundedIcon className='ml-1 text-slate-600 dark:text-gray-300' />
-                      <p className='smaller'>قیمت: {price} تومان</p>
+                      <p className='smaller'>قیمت: {translateNumbers(price, true)} تومان</p>
                     </div>
                     {isUserLoggedIn
                       ? isItemInCart
@@ -97,7 +97,7 @@ function ProductList({ data, loading }) {
                   <div className='flex justify-between items-center'>
                     <div className='flex items-center'>
                       <DateRangeRoundedIcon className='ml-1 text-slate-600 dark:text-gray-300' />
-                      <p className='smaller'>تاریخ انتشار: {publishedYear}</p>
+                      <p className='smaller'>تاریخ انتشار: {translateNumbers(publishedYear)}</p>
                     </div>
                     {/* {isCart
                       ? <button className='btn btn-error font-semibold smaller' onClick={() => removeCartItem(product)}>{`حذف (${itemQuantity})`}</button>

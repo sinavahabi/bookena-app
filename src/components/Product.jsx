@@ -2,7 +2,7 @@ import { useNavigate, NavLink } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { cartActions } from '../store/cart-slice';
 import { conf } from '../conf/config';
-import { translateWords } from '../functions/translator';
+import { translateNumbers, translateWords } from '../functions/translator';
 import ProductLoading from './ProductLoading';
 import DescriptionIcon from '@mui/icons-material/Description';
 import AssignmentReturnIcon from '@mui/icons-material/AssignmentReturn';
@@ -61,15 +61,15 @@ function Product({ data, loading }) {
             </div>
             <div className='flex items-center'>
               <AutoStoriesRoundedIcon className='ml-1 text-slate-600 dark:text-gray-300' />
-              <p className='small'>تعداد صفحات: {product.pages}</p>
+              <p className='small'>تعداد صفحات: {translateNumbers(product.pages)}</p>
             </div>
             <div className='flex items-center'>
               <AttachMoneyRoundedIcon className='ml-1 text-slate-600 dark:text-gray-300' />
-              <p className='small'>قیمت: {product.price} تومان</p>
+              <p className='small'>قیمت: {translateNumbers(product.price)} تومان</p>
             </div>
             <div className='flex items-center'>
               <DateRangeRoundedIcon className='ml-1 text-slate-600 dark:text-gray-300' />
-              <p className='small'>تاریخ انتشار: {product.publishedDate}</p>
+              <p className='small'>تاریخ انتشار: {translateNumbers(product.publishedYear)}</p>
             </div>
             <div className='flex items-center'>
               <DescriptionIcon className='ml-1 text-slate-600 dark:text-gray-300' />
