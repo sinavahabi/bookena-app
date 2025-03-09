@@ -1,10 +1,8 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { cartActions } from '../store/cart-slice';
+import { createCart, updateCart } from '../store/cart-slice';
 import { conf } from '../conf/config';
-// import { secretKeys } from '../conf/token';
 import { translateNumbers, translateWords } from '../functions/translator';
-// import { encryption, decryption } from '../token/security';
 import generateNumbers from '../functions/generateNumbers';
 import ProductsLoading from './ProductsLoading';
 import ModeRoundedIcon from '@mui/icons-material/ModeRounded';
@@ -15,25 +13,52 @@ import DateRangeRoundedIcon from '@mui/icons-material/DateRangeRounded';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import AddShoppingCartRoundedIcon from '@mui/icons-material/AddShoppingCartRounded';
 import RemoveRoundedIcon from '@mui/icons-material/RemoveRounded';
+import { decryption } from '../token/security';
+import { secretKeys } from '../conf/token';
 
-function ProductList({ data, loading }) {
+function Products({ data, loading }) {
   const dispatch = useDispatch();
   const location = useLocation();
-  // console.log(dispatch, navigate, location)
   const { cartItems: currentCartItems } = useSelector(state => state.cart);
   const isUserLoggedIn = useSelector(state => state.currentUser.isAuthenticated);
 
-
+  const handleCartIncrement = (id, amount) => {
+    if (currentCartItems.userId) {
+      dispatch(updateCart({
+        params: {
+          trackingCode: currentCartItems.trackingCode,
+          quantity: currentCartItems.quantity + 1,
+          totalAmount: currentCartItems.totalAmount + amount,
+          productIds: [...currentCartItems.productIds, id],
+          userId: currentCartItems.userId
+        },
+        headers: {
+          Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}`
+        }
+      }));
+    } else {
+      dispatch(createCart({
+        params: {
+          quantity: 1,
+          totalAmount: amount,
+          productIds: [id],
+          userId: currentCartItems.userId
+        }, headers: {
+          Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}`
+        }
+      }));
+    }
+  };
   // Create a function to add cart items to user cart
-  const addOneItem = (product) => {
-    const { id, title, author, genre, publishedDate, pages, price, image, productLink } = product;
-    dispatch(cartActions.increment({ id, title, author, genre, publishedDate, pages, price, image, productLink }));
-  };
+  // const addOneItem = (product) => {
+  //   const { id, title, author, genre, publishedDate, pages, price, image, productLink } = product;
+  //   dispatch(cartActions.increment({ id, title, author, genre, publishedDate, pages, price, image, productLink }));
+  // };
 
-  const removeOneItem = (product) => {
-    const { id } = product;
-    dispatch(cartActions.decrement({ id }));
-  };
+  // const removeOneItem = (product) => {
+  //   const { id } = product;
+  //   dispatch(cartActions.decrement({ id }));
+  // };
 
   // const removeCartItem = (product) => {
   //   const { id } = product
@@ -50,7 +75,7 @@ function ProductList({ data, loading }) {
             const { id, imageUrl, title, author, genre, pages, price, publishedYear } = product;
             const isItemInCart = currentCartItems.productIds.includes(id);
             return (
-              <div className='products hover:rotate-3 transition dark:shadow-lg dark:shadow-zinc-700 shadow-2xl shadow-zinc-400 rounded-lg h-9/12 min-w-250 w-3/5 mx-auto sm:w-full' key={id}>
+              <div className='products hover:rotate-3 transition dark:shadow-lg dark:shadow-zinc-700 shadow-2xl shadow-zinc-400 rounded-lg h-9/12 min-w-250 w-3/5 mx-auto sm:w-full bg-white dark:bg-zinc-800' key={id}>
                 <h2 dir='ltr' className='large px-2 font-medium text-center text-white bg-gray-500 py-2 rounded-t-lg truncate'>{title}</h2>
                 <img src={`${conf.baseWebServicePath}/${imageUrl}`} className='h-40 mx-auto mt-2' alt='book-cover' />
                 <div className='details p-2 flex flex-col space-y-3'>
@@ -76,16 +101,23 @@ function ProductList({ data, loading }) {
                       ? isItemInCart
                         ? (
                           <div className='flex justify-center items-center'>
-                            <button className='btn btn-circle hover:btn-primary focus:btn-primary w-7 h-7 ml-2' type='button' onClick={() => addOneItem(product)}>
-                              <AddRoundedIcon />
+                            <button
+                              className='btn btn-circle hover:btn-primary focus:btn-primary w-7 h-7 ml-2'
+                              type='button'
+                            >
+                              <AddRoundedIcon className='!w-6 !h-6 pb-1 pl-1' />
                             </button>
                             <p>1</p>
                             <button className='btn btn-circle hover:btn-error focus:btn-error w-7 h-7 mr-2' type='button' onClick={() => removeOneItem(product)}>
-                              <RemoveRoundedIcon />
+                              <RemoveRoundedIcon className='!w-6 !h-6 pb-1 pl-1' />
                             </button>
                           </div>
                         ) : (
-                          <button className='btn btn-circle btn-success w-8 h-8' type='button' onClick={() => addOneItem(product)}>
+                          <button
+                            className='btn btn-circle btn-success w-8 h-8'
+                            type='button'
+                            onClick={() => handleCartIncrement(id, price)}
+                          >
                             <AddShoppingCartRoundedIcon className='mt-1' />
                           </button>
                         ) : (
@@ -101,7 +133,7 @@ function ProductList({ data, loading }) {
                     </div>
                     {/* {isCart
                       ? <button className='btn btn-error font-semibold smaller' onClick={() => removeCartItem(product)}>{`حذف (${itemQuantity})`}</button>
-                      : isProductList
+                      : isProducts
                         ? <NavLink
                           to={`products/${id}`} state={{ previousPath: location.pathname }}
                           className='btn btn-primary small'
@@ -129,4 +161,4 @@ function ProductList({ data, loading }) {
 }
 // onClick={() => location.pathname ? encryption(secretKeys.previousPath, 'pp', location.pathname) : encryption(secretKeys.previousPath, 'pp', decryption(secretKeys.previousPath, 'pp'))}
 
-export default ProductList;
+export default Products;

@@ -17,6 +17,7 @@ import ProtectedRoute from './pages/ProtectedRoute';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Error from "./components/Error";
+import { fetchCurrentCart } from './store/cart-slice';
 import { useSelector } from 'react-redux';
 import { useFetch } from './hooks/useFetch';
 import { decryption } from './token/security';
@@ -32,6 +33,8 @@ function App() {
   const { data, loading, error, refetch } = useFetch({ url: '/users/current-user', headers: { Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}` } });
   const { id, firstName, lastName, mobileNumber, role, imgUrl } = data.data;
   const auth = useSelector(state => state.currentUser.isAuthenticated);
+  const userid = useSelector(state => state.currentUser.id);
+  const { status } = useSelector(state => state.cart);
   const [isAuthenticated, setIsAuthenticated] = useState('unauthorized');
 
   useEffect(() => {
@@ -51,7 +54,11 @@ function App() {
     }
   }, [data, id, firstName, lastName, mobileNumber, role, imgUrl, dispatch]);
 
-  if (loading) return <MainLoading loader={loading} />
+  useEffect(() => {
+    if (status === 'idle' && userid) dispatch(fetchCurrentCart({ userid, headers: { Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}` } }));
+  }, [status, dispatch, userid]);
+
+  if (loading || status === 'loading') return <MainLoading loader={loading || status === 'loading'} />
   if (error && (data.message === "Network Error" || data.message === "Internet Disconnected Error")) return <Error message={'خطا در برقراری ارتباط با سرور'} />
 
   return (

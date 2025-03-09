@@ -3,9 +3,13 @@ import axiosInstance from '../api/axios';
 
 export const fetchCurrentCart = createAsyncThunk(
   'cart/fetchCurrentCart',
-  async (userid, { rejectWithValue }) => {
+  async ({ userid, headers }, { rejectWithValue }) => {
     try {
-      const response = await axiosInstance.get(`current-cart?userid=${userid}`);
+      const response = await axiosInstance.get(`cart/current-cart?userid=${userid}`, {
+        headers: {
+          ...headers
+        }
+      });
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message || error);
@@ -15,10 +19,46 @@ export const fetchCurrentCart = createAsyncThunk(
 
 export const createCart = createAsyncThunk(
   'cart/createCart',
-  async (item, headers, { rejectWithValue }) => {
+  async ({ params, headers }, { rejectWithValue }) => {
     try {
-      const response = await axiosInstance.post('/cart', {
-        ...item
+      const response = await axiosInstance.post('/cart/add', {
+        ...params
+      }, {
+        headers: {
+          ...headers
+        }
+      });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data || error.message || error);
+    }
+  }
+);
+
+export const updateCart = createAsyncThunk(
+  'cart/updateCart',
+  async ({ params, headers }, { rejectWithValue }) => {
+    try {
+      const response = await axiosInstance.put('/cart/update-cart', {
+        ...params
+      }, {
+        headers: {
+          ...headers
+        }
+      });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data || error.message || error);
+    }
+  }
+);
+
+export const changeStatus = createAsyncThunk(
+  'cart/changeStatus',
+  async ({ params, headers }, { rejectWithValue }) => {
+    try {
+      const response = await axiosInstance.put('/cart/update-status', {
+        ...params
       }, {
         headers: {
           ...headers
@@ -47,39 +87,6 @@ const cartSlice = createSlice({
     status: 'idle', // 'idle' | 'loading' | 'succeeded' | 'failed'
     error: null
   },
-  reducers: {
-    increment(state, action) {
-      const newItem = action.payload;
-      const existingItem = state.cartItems.find(item => item.id === newItem.id);
-
-      if (!existingItem) {
-        // check if cart/current-cart?userid=6 -> if returned null then use /cart/add request with needed body params
-        // if cart/current-cart?userid=6 didn't return null then use cart/update-cart request with needed body params
-        state.cartItems.push({ ...newItem, quantity: 1 });
-      }
-    },
-    decrement(state, action) {
-      const itemIdToRemove = action.payload.id;
-      const existingItemIndex = state.cartItems.findIndex(item => item.id === itemIdToRemove);
-
-      if (existingItemIndex !== -1) {
-        // if cartItems length is equal this means its the last item so instead of cart/update-cart request with needed body params the /cart/update-status request should be called with essential body params
-        state.cartItems = state.cartItems.filter(item => item.id !== itemIdToRemove);
-      }
-    },
-    removeItem(state, action) {
-      const itemIdToRemove = action.payload.id;
-      const existingItemIndex = state.cartItems.findIndex(item => item.id === itemIdToRemove);
-      if (existingItemIndex !== -1) {
-        // if cartItems length is equal this means its the last item so instead of cart/update-cart request with needed body params the /cart/update-status request should be called with essential body params
-        state.cartItems = state.cartItems.filter(item => item.id !== itemIdToRemove);
-      }
-    },
-    removeAll(state) {
-      // use /cart/update-status request with essential body params as needed
-      state.cartItems = [];
-    }
-  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchCurrentCart.pending, (state) => {
@@ -98,9 +105,40 @@ const cartSlice = createSlice({
       })
       .addCase(createCart.fulfilled, (state, action) => {
         state.status = 'succeeded';
-        state.cartItems.push(action.payload);
+        state.cartItems = action.payload;
       })
       .addCase(createCart.rejected, (state, action) => {
+        state.status = 'failed';
+        state.error = action.payload;
+      })
+      .addCase(updateCart.pending, (state) => {
+        state.status = 'loading';
+      })
+      .addCase(updateCart.fulfilled, (state, action) => {
+        state.status = 'succeeded';
+        state.cartItems = action.payload;
+      })
+      .addCase(updateCart.rejected, (state, action) => {
+        state.status = 'failed';
+        state.error = action.payload;
+      })
+      .addCase(changeStatus.pending, (state) => {
+        state.status = 'loading';
+      })
+      .addCase(changeStatus.fulfilled, (state) => {
+        state.status = 'succeeded';
+        state.cartItems = {
+          quantity: null,
+          totalAmount: null,
+          createdAt: null,
+          updatedAt: null,
+          status: null,
+          trackingCode: null,
+          userId: null,
+          productIds: []
+        };
+      })
+      .addCase(changeStatus.rejected, (state, action) => {
         state.status = 'failed';
         state.error = action.payload;
       });
