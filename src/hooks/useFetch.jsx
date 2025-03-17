@@ -19,17 +19,40 @@ export function useFetch({ url, method = "GET", headers = {}, params = {}, sendR
         setLoading(true);
         switch (method) {
           case "POST":
-            response = await axiosInstance.post(url, {
-              ...params
-            }, {
-              headers: {
-                ...headers
-              }
-            });
+            if (params instanceof FormData) {
+              response = await axiosInstance.post(url, params, {
+                headers: {
+                  ...headers,
+                  "Content-Type": "multipart/form-data"
+                }
+              });
+            } else {
+              response = await axiosInstance.post(url, {
+                ...params
+              }, {
+                headers: {
+                  ...headers
+                }
+              });
+            }
             break;
           case "PUT":
-            console.log('PUT method called');
-            // handle PUT request if needed
+            if (params instanceof FormData) {
+              response = await axiosInstance.put(url, params, {
+                headers: {
+                  ...headers,
+                  "Content-Type": "multipart/form-data"
+                }
+              });
+            } else {
+              response = await axiosInstance.put(url, {
+                ...params
+              }, {
+                headers: {
+                  ...headers
+                }
+              });
+            }
             break;
           case "DELETE":
             console.log('DELETE method called');
@@ -70,7 +93,7 @@ export function useFetch({ url, method = "GET", headers = {}, params = {}, sendR
           setData({
             responseStatus: error.response?.status || 0,
             data: response?.data || {},
-            message: error.message
+            message: error.response.data
           });
         } else if (error instanceof Error) {
           setError(error);

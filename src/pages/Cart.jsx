@@ -1,5 +1,4 @@
 import { useDispatch, useSelector } from "react-redux";
-import { cartActions } from '../store/cart-slice';
 import { useEffect, useRef, useState } from 'react';
 import cartBackground from '../assets/images/cart-background.png';
 import { translateNumbers } from '../functions/translator';
@@ -8,6 +7,9 @@ import RemoveShoppingCartRoundedIcon from '@mui/icons-material/RemoveShoppingCar
 import { CircularLoading } from '../components/Loading';
 import { useFetch } from "../hooks/useFetch";
 import Products from '../components/Products';
+import { changeStatus } from '../store/cart-slice';
+import { decryption } from "../token/security";
+import { secretKeys } from "../conf/token";
 
 function Cart() {
   const dispatch = useDispatch();
@@ -25,6 +27,17 @@ function Cart() {
     }
   }, [currentCartItems.productIds, status]);
 
+  const handleCartRemove = () => {
+    dispatch(changeStatus({
+      params: {
+        trackingCode: currentCartItems.trackingCode,
+        status: 'FAILED'
+      }, headers: {
+        Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}`
+      }
+    }));
+  };
+
   return (
     <section className='mt-3 main'>
       {/* {showModal && <Modal modalTitle={'خرید موفق!'} showModal={showModal} setShowModal={setShowModal} children={<div>{modalChildren}</div>} />} */}
@@ -34,7 +47,7 @@ function Cart() {
       {currentCartItems.userId && <button
         type='button'
         className='btn btn-error medium block mx-auto mb-6'
-        onClick={() => dispatch(cartActions.chang())}
+        onClick={handleCartRemove}
       >
         {`حذف همه (${currentCartItems.quantity})`}
         <RemoveShoppingCartRoundedIcon className='mr-2' />
@@ -44,7 +57,7 @@ function Cart() {
         ? <CircularLoading isDark />
         : currentCartItems.userId
           ? <Products data={data} loading={loading} />
-          : <div>empty sabad</div>}
+          : <div className='p-4 text-center lg:text-xl md:text-lg xs:text-base text-sm'>محصولی در سبد خرید وجود ندارد!</div>}
 
       {currentCartItems.userId && <button
         ref={purchaseBtn}

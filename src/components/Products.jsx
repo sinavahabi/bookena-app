@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { createCart, updateCart } from '../store/cart-slice';
+import { changeStatus, createCart, updateCart } from '../store/cart-slice';
 import { conf } from '../conf/config';
 import { translateNumbers, translateWords } from '../functions/translator';
 import generateNumbers from '../functions/generateNumbers';
@@ -21,6 +21,7 @@ function Products({ data, loading }) {
   const location = useLocation();
   const { cartItems: currentCartItems } = useSelector(state => state.cart);
   const isUserLoggedIn = useSelector(state => state.currentUser.isAuthenticated);
+  const currentUserId = useSelector(state => state.currentUser.id);
 
   const handleCartIncrement = (id, amount) => {
     if (currentCartItems.userId) {
@@ -42,32 +43,43 @@ function Products({ data, loading }) {
           quantity: 1,
           totalAmount: amount,
           productIds: [id],
-          userId: currentCartItems.userId
+          userId: currentUserId
         }, headers: {
           Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}`
         }
       }));
     }
   };
-  // Create a function to add cart items to user cart
-  // const addOneItem = (product) => {
-  //   const { id, title, author, genre, publishedDate, pages, price, image, productLink } = product;
-  //   dispatch(cartActions.increment({ id, title, author, genre, publishedDate, pages, price, image, productLink }));
-  // };
 
-  // const removeOneItem = (product) => {
-  //   const { id } = product;
-  //   dispatch(cartActions.decrement({ id }));
-  // };
+  const handleCartDecrement = (id, amount) => {
+    if (currentCartItems.quantity !== 1) {
+      dispatch(updateCart({
+        params: {
+          trackingCode: currentCartItems.trackingCode,
+          quantity: currentCartItems.quantity - 1,
+          totalAmount: currentCartItems.totalAmount - amount,
+          productIds: currentCartItems.productIds.filter(productId => productId !== id),
+          userId: currentCartItems.userId
+        },
+        headers: {
+          Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}`
+        }
+      }));
+    } else {
+      dispatch(changeStatus({
+        params: {
+          trackingCode: currentCartItems.trackingCode,
+          status: 'FAILED'
+        }, headers: {
+          Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}`
+        }
+      }));
+    }
+  };
 
-  // const removeCartItem = (product) => {
-  //   const { id } = product
-  //   dispatch(cartActions.removeItem({ id }))
-  // };
-
-  // <div className={`products hover:rotate-3 transition dark:shadow-lg dark:shadow-zinc-700 shadow-2xl shadow-zinc-400 rounded-lg h-9/12 min-w-250 w-3/5 mx-auto sm:w-full ${isCart ? 'bg-white dark:bg-zinc-800' : ''}`} key={id}>
   return (
     <main className='main container mx-auto'>
+      {data.responseStatus !== 0 && data.data.products?.length === 0 && <div className='p-4 text-center lg:text-xl md:text-lg xs:text-base text-sm'>محصولی جهت نمایش یافت نشد</div>}
       <div className='grid xl:grid-cols-4 lg:grid-cols-3 sm:grid-cols-2 gap-8 mt-2'>
         {loading
           ? generateNumbers(1, 8).map(number => <ProductsLoading key={number} />)
@@ -108,7 +120,7 @@ function Products({ data, loading }) {
                               <AddRoundedIcon className='!w-6 !h-6 pb-1 pl-1' />
                             </button>
                             <p>1</p>
-                            <button className='btn btn-circle hover:btn-error focus:btn-error w-7 h-7 mr-2' type='button' onClick={() => removeOneItem(product)}>
+                            <button className='btn btn-circle hover:btn-error focus:btn-error w-7 h-7 mr-2' type='button' onClick={() => handleCartDecrement(id, price)}>
                               <RemoveRoundedIcon className='!w-6 !h-6 pb-1 pl-1' />
                             </button>
                           </div>

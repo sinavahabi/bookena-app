@@ -1,6 +1,6 @@
 import { useNavigate, NavLink } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { cartActions } from '../store/cart-slice';
+import { changeStatus, createCart, updateCart } from '../store/cart-slice';
 import { conf } from '../conf/config';
 import { translateNumbers, translateWords } from '../functions/translator';
 import ProductLoading from './ProductLoading';
@@ -14,6 +14,8 @@ import DateRangeRoundedIcon from '@mui/icons-material/DateRangeRounded';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import AddShoppingCartRoundedIcon from '@mui/icons-material/AddShoppingCartRounded';
 import RemoveRoundedIcon from '@mui/icons-material/RemoveRounded';
+import { decryption } from '../token/security';
+import { secretKeys } from '../conf/token';
 
 function Product({ data, loading }) {
   const navigate = useNavigate();
@@ -21,16 +23,60 @@ function Product({ data, loading }) {
   const { cartItems: currentCartItems } = useSelector(state => state.cart);
   const product = data.data;
   const isUserLoggedIn = useSelector(state => state.currentUser.isAuthenticated);
+  const currentUserId = useSelector(state => state.currentUser.id);
 
-  // Create a function to add cart items to user cart
-  const addOneItem = (product) => {
-    const { id, title, author, genre, publishedDate, pages, price, image, productLink } = product;
-    dispatch(cartActions.increment({ id, title, author, genre, publishedDate, pages, price, image, productLink }));
+  const handleCartIncrement = (id, amount) => {
+    if (currentCartItems.userId) {
+      dispatch(updateCart({
+        params: {
+          trackingCode: currentCartItems.trackingCode,
+          quantity: currentCartItems.quantity + 1,
+          totalAmount: currentCartItems.totalAmount + amount,
+          productIds: [...currentCartItems.productIds, id],
+          userId: currentCartItems.userId
+        },
+        headers: {
+          Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}`
+        }
+      }));
+    } else {
+      dispatch(createCart({
+        params: {
+          quantity: 1,
+          totalAmount: amount,
+          productIds: [id],
+          userId: currentUserId
+        }, headers: {
+          Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}`
+        }
+      }));
+    }
   };
 
-  const removeOneItem = (product) => {
-    const { id } = product;
-    dispatch(cartActions.decrement({ id }));
+  const handleCartDecrement = (id, amount) => {
+    if (currentCartItems.quantity !== 1) {
+      dispatch(updateCart({
+        params: {
+          trackingCode: currentCartItems.trackingCode,
+          quantity: currentCartItems.quantity - 1,
+          totalAmount: currentCartItems.totalAmount - amount,
+          productIds: currentCartItems.productIds.filter(productId => productId !== id),
+          userId: currentCartItems.userId
+        },
+        headers: {
+          Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}`
+        }
+      }));
+    } else {
+      dispatch(changeStatus({
+        params: {
+          trackingCode: currentCartItems.trackingCode,
+          status: 'FAILED'
+        }, headers: {
+          Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}`
+        }
+      }));
+    }
   };
 
   return (
@@ -94,15 +140,15 @@ function Product({ data, loading }) {
               {isUserLoggedIn
                 ? currentCartItems.productIds.includes(product.id)
                   ? <div className='flex justify-center items-center mx-auto'>
-                    <button className='btn btn-circle hover:btn-primary focus:btn-primary w-7 h-7 ml-2' type='button' onClick={() => addOneItem(product)}>
+                    <button className='btn btn-circle hover:btn-primary focus:btn-primary w-7 h-7 ml-2' type='button'>
                       <AddRoundedIcon />
                     </button>
                     <p>1</p>
-                    <button className='btn btn-circle hover:btn-error focus:btn-error w-7 h-7 mr-2' type='button' onClick={() => removeOneItem(product)}>
+                    <button className='btn btn-circle hover:btn-error focus:btn-error w-7 h-7 mr-2' type='button' onClick={() => handleCartDecrement(product.id, product.price)}>
                       <RemoveRoundedIcon />
                     </button>
                   </div>
-                  : <button className='btn btn-success medium w-1/4 min-w-90 text-center mx-auto' type='button' onClick={() => addOneItem(product)}>
+                  : <button className='btn btn-success medium w-1/4 min-w-90 text-center mx-auto' type='button' onClick={() => handleCartIncrement(product.id, product.price)}>
                     خرید<AddShoppingCartRoundedIcon className='mt-1 mr-1' />
                   </button>
                 : <NavLink className='btn btn-success medium w-1/4 min-w-90 text-center mx-auto' to='/login'>

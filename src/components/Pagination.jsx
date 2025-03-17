@@ -5,7 +5,6 @@ import KeyboardDoubleArrowDownRoundedIcon from '@mui/icons-material/KeyboardDoub
 import { CircularLoading } from './Loading';
 
 function Pagination({ totalCount, limit, pageNum, setPageNum, loading }) {
-
   // Calculate total number of pages
   const totalPages = Math.ceil(totalCount / limit);
 
@@ -35,6 +34,8 @@ function Pagination({ totalCount, limit, pageNum, setPageNum, loading }) {
       return Array.from({ length: endPage - startPage + 1 }, (_, index) => startPage + index);
     }
   };
+
+  if (totalCount === 0) return null;
 
   return (
     <footer>
