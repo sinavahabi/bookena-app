@@ -61,7 +61,7 @@ function App() {
   }, [status, dispatch, userid]);
 
   if (loading || status === 'loading') return <MainLoading loader={loading || status === 'loading'} />
-  if (error && (data.message === "Network Error" || data.message === "Internet Disconnected Error")) return <Error message={'خطا در برقراری ارتباط با سرور'} />
+  if (id === undefined || (error && (data.message === "Network Error" || data.message === "Internet Disconnected Error"))) return <Error message={'خطا در برقراری ارتباط با سرور'} />
 
   return (
     <main className={`bookshop-app ${decryption(secretKeys.darkMode, 'dm') === 'true' ? 'dark' : 'light'}`}>

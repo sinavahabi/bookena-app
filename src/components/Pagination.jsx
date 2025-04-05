@@ -54,7 +54,7 @@ function Pagination({ totalCount, limit, pageNum, setPageNum, loading }) {
             <li className='mx-1' key={page}>
               <button
                 type="button"
-                className={`btn rounded-none focus:ring-offset-0 focus:ring-0 hover:bg-sky-300 hover:text-white transition-all duration-300 ${pageNum === page ? 'bg-sky-500 text-white sm:border-t-2 sm:border-t-sky-600 sm:bg-inherit sm:text-inherit' : ''}`}
+                className={`btn small rounded-none focus:ring-offset-0 focus:ring-0 hover:bg-sky-300 hover:text-white transition-all duration-300 ${pageNum === page ? 'bg-sky-500 text-white sm:border-t-2 sm:border-t-sky-600 sm:bg-inherit sm:text-inherit' : ''}`}
                 onClick={() => setPageNum(page)}
               >
                 {page}
@@ -72,7 +72,7 @@ function Pagination({ totalCount, limit, pageNum, setPageNum, loading }) {
           <KeyboardDoubleArrowDownRoundedIcon className='!visible sm:!hidden' />
         </button>
       </div>
-      <div className='flex justify-center items-center  mt-2'>
+      <div className='flex justify-center items-center small mt-2'>
         {loading ? <CircularLoading isDark /> : `محصولات: ${totalCount} عدد`}
       </div>
     </footer>

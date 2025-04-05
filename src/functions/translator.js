@@ -8,7 +8,7 @@ export const translateWordsToEn = (word) => genreTypeToEn[word] === undefined ? 
 
 export const translateDate = (date, format) => {
   const jalali = moment(date);
-  const persianDateFormat = jalali.locale('fa').format(`YY${format || '/'}MM${format || '/'}DD`);
+  const persianDateFormat = jalali.locale('fa').format(`YYYY${format || '/'}MM${format || '/'}DD`);
   return digitsEnToFa(persianDateFormat);
 };
 
