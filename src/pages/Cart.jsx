@@ -10,14 +10,23 @@ import Products from '../components/Products';
 import { changeStatus } from '../store/cart-slice';
 import { decryption } from "../token/security";
 import { secretKeys } from "../conf/token";
+import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
+import { conf } from "../conf/config";
+// import { conf } from "../conf/config";
 
 function Cart() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const purchaseBtn = useRef(null);
   const [sendRequest, setSendRequest] = useState(false);
+  const [sendZarinpalRquest, setSendZarinpalRequest] = useState(false);
+  const [zarinpalParams, setZarinpalParams] = useState({ amount: 0 });
   const [params, setParams] = useState({ productIds: [] });
   const { cartItems: currentCartItems, status } = useSelector(state => state.cart);
+  // const username = useSelector(state => state.currentUser.mobileNumber);
   const { data, loading } = useFetch({ url: `/products/cart-items`, method: 'POST', params, sendRequest });
+  const { data: zarinpalResult } = useFetch({ url: `/zarinpal/gateway-payment`, method: 'POST', params: zarinpalParams, sendRequest: sendZarinpalRquest, headers: { Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}` } });
 
   useEffect(() => {
     if (status === 'loading') setSendRequest(false);
@@ -37,6 +46,30 @@ function Cart() {
       }
     }));
   };
+
+  const goToPaymentGateWay = () => {
+    toast.info('در حال انتقال به درگاه پرداخت...', { position: 'bottom-center', className: 'sahel', autoClose: 2000, closeButton: false });
+    setSendZarinpalRequest(true);
+    setZarinpalParams({ amount: currentCartItems.totalAmount });
+  };
+
+  /* description: `خرید ${currentCartItems.quantity} عدد محصول به قیمت مجموع ${currentCartItems.totalAmount} از وبسایت بوکنا برای کاربر به شماره +98${username}` */
+
+  useEffect(() => {
+    const { responseStatus, data } = zarinpalResult;
+    if (responseStatus !== 0) {
+      if (responseStatus === 200) {
+        // toast.success('خرید موفق', { position: 'top-center', className: 'sahel', autoClose: 3000 });
+        // Redirect user to gateway page
+        setTimeout(() => navigate(`${conf.gatewayRedirectUrl}/${JSON.parse(data).data.authority}`), 1000);
+      } else {
+        console.error(zarinpalResult);
+        toast.error('عملیات با خطا مواجه شد!', { position: 'top-center', className: 'sahel', autoClose: 3000 });
+        setSendZarinpalRequest(false);
+      }
+    }
+  }, [zarinpalResult, navigate])
+
 
   return (
     <section className='mt-3 main'>
@@ -63,7 +96,7 @@ function Cart() {
         ref={purchaseBtn}
         type='button'
         className={`btn btn-success medium ${purchaseBtn?.current?.disabled ? 'opacity-60 cursor-not-allowed' : 'opacity-100 cursor-pointer'} ${status !== 'loading' ? 'block w-auto' : 'flex justify-center items-center w-32'}  mx-auto mt-6`}
-        onClick={() => { }}
+        onClick={goToPaymentGateWay}
       >
         {status === 'loading' && <CircularLoading />}
         {`خرید نهایی (${currentCartItems.quantity})`}

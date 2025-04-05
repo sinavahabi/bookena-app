@@ -20,7 +20,7 @@ import Error from "./components/Error";
 import { fetchCurrentCart } from './store/cart-slice';
 import { useSelector } from 'react-redux';
 import { useFetch } from './hooks/useFetch';
-import { decryption } from './token/security';
+import { decryption, encryption } from './token/security';
 import { useDispatch } from 'react-redux';
 import { userActions } from './store/user-slice';
 import { useEffect, useState } from 'react';
@@ -50,6 +50,8 @@ function App() {
         dispatch(userActions.getCurrentUser({ id, firstName, lastName, mobileNumber, role, imgUrl }));
       } else {
         setIsAuthenticated('unauthorized');
+        encryption(secretKeys.userMobileNumber, 'umn', '');
+        encryption(secretKeys.jwtToken, 'jt', '');
       }
     }
   }, [data, id, firstName, lastName, mobileNumber, role, imgUrl, dispatch]);

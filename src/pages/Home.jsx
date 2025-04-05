@@ -1,6 +1,6 @@
 function Home() {
   return (
-    <section>Home</section>
+    <section>سامانه در حال بروزرسانی می‌باشد...</section>
   );
 }
 
