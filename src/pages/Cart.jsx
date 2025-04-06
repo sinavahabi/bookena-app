@@ -1,5 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import cartBackground from '../assets/images/cart-background.png';
 import { translateNumbers } from '../functions/translator';
 import ShoppingCartRoundedIcon from '@mui/icons-material/ShoppingCartRounded';
@@ -8,17 +8,15 @@ import { CircularLoading } from '../components/Loading';
 import { useFetch } from "../hooks/useFetch";
 import Products from '../components/Products';
 import { changeStatus } from '../store/cart-slice';
-import { decryption } from "../token/security";
+import { decryption, encryption } from "../token/security";
 import { secretKeys } from "../conf/token";
 import { toast } from "react-toastify";
-import { useNavigate } from "react-router-dom";
 import { conf } from "../conf/config";
-// import { conf } from "../conf/config";
+import PanToolAltOutlinedIcon from '@mui/icons-material/PanToolAltOutlined';
+import { Link } from "react-router-dom";
 
 function Cart() {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const purchaseBtn = useRef(null);
   const [sendRequest, setSendRequest] = useState(false);
   const [sendZarinpalRquest, setSendZarinpalRequest] = useState(false);
   const [zarinpalParams, setZarinpalParams] = useState({ amount: 0 });
@@ -26,7 +24,7 @@ function Cart() {
   const { cartItems: currentCartItems, status } = useSelector(state => state.cart);
   // const username = useSelector(state => state.currentUser.mobileNumber);
   const { data, loading } = useFetch({ url: `/products/cart-items`, method: 'POST', params, sendRequest });
-  const { data: zarinpalResult } = useFetch({ url: `/zarinpal/gateway-payment`, method: 'POST', params: zarinpalParams, sendRequest: sendZarinpalRquest, headers: { Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}` } });
+  const { data: zarinpalResult, loading: gatewayLoading } = useFetch({ url: `/zarinpal/gateway-payment`, method: 'POST', params: zarinpalParams, sendRequest: sendZarinpalRquest, headers: { Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}` } });
 
   useEffect(() => {
     if (status === 'loading') setSendRequest(false);
@@ -56,20 +54,19 @@ function Cart() {
   /* description: `خرید ${currentCartItems.quantity} عدد محصول به قیمت مجموع ${currentCartItems.totalAmount} از وبسایت بوکنا برای کاربر به شماره +98${username}` */
 
   useEffect(() => {
-    const { responseStatus, data } = zarinpalResult;
+    const { responseStatus } = zarinpalResult;
     if (responseStatus !== 0) {
       if (responseStatus === 200) {
-        // toast.success('خرید موفق', { position: 'top-center', className: 'sahel', autoClose: 3000 });
         // Redirect user to gateway page
-        setTimeout(() => navigate(`${conf.gatewayRedirectUrl}/${JSON.parse(data).data.authority}`), 1000);
+        encryption(secretKeys.latestCartPaymentAmount, 'lcpa', JSON.stringify(currentCartItems.totalAmount));
+        setTimeout(() => window.location.href = `${conf.gatewayRedirectUrl}/${zarinpalResult.data.data.authority}`, 1000);
       } else {
         console.error(zarinpalResult);
         toast.error('عملیات با خطا مواجه شد!', { position: 'top-center', className: 'sahel', autoClose: 3000 });
         setSendZarinpalRequest(false);
       }
     }
-  }, [zarinpalResult, navigate])
-
+  }, [zarinpalResult, currentCartItems.totalAmount]);
 
   return (
     <section className='mt-3 main'>
@@ -93,17 +90,35 @@ function Cart() {
           : <div className='p-4 text-center lg:text-xl md:text-lg xs:text-base text-sm'>محصولی در سبد خرید وجود ندارد!</div>}
 
       {currentCartItems.userId && <button
-        ref={purchaseBtn}
         type='button'
-        className={`btn btn-success medium ${purchaseBtn?.current?.disabled ? 'opacity-60 cursor-not-allowed' : 'opacity-100 cursor-pointer'} ${status !== 'loading' ? 'block w-auto' : 'flex justify-center items-center w-32'}  mx-auto mt-6`}
+        disabled={gatewayLoading}
+        className={`btn btn-success medium ${gatewayLoading ? 'opacity-60 cursor-not-allowed' : 'opacity-100 cursor-pointer'} ${!gatewayLoading ? 'flex w-auto justify-center items-center' : 'flex justify-center items-center w-32'}  mx-auto mt-6`}
         onClick={goToPaymentGateWay}
       >
-        {status === 'loading' && <CircularLoading />}
-        {`خرید نهایی (${currentCartItems.quantity})`}
-        <br />
-        {`${translateNumbers(currentCartItems.totalAmount, true)} تومان`}
-        {<ShoppingCartRoundedIcon className='mr-2' />}
+        {gatewayLoading ? <CircularLoading /> : `خرید نهایی (${currentCartItems.quantity})`}
+        {gatewayLoading
+          ? (
+            null
+          ) : (
+            <>
+              <br />
+              {`${translateNumbers(currentCartItems.totalAmount, true)} تومان`}
+              <ShoppingCartRoundedIcon className='mr-2' />
+            </>
+          )}
       </button>}
+      <div className={`w-full flex items-center medium my-4 mx-3`}>
+        <Link
+          to="/products"
+          className="p-2 border-2 rounded-xl border-gray-400 text-gray-400 hover:border-gray-700 hover:text-gray-700"
+        >
+          {currentCartItems.userId ? `انتخاب محصولات بیشتر` : 'شروع خرید'}
+          <PanToolAltOutlinedIcon
+            className="!text-inherit hover:!text-inherit lg:!w-8 lg:!h-8 md:!w-7 md:!h-7 !w-6 !h-6"
+            style={{ transform: 'rotate(270deg)' }}
+          />
+        </Link>
+      </div>
       <img src={cartBackground} alt={'cart-shop-img'} className={`opacity-80 block dark:hidden md:hidden mx-auto ${currentCartItems.userId ? '' : 'absolute top-40'}`} />
     </section>
   );

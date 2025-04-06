@@ -4,7 +4,7 @@ const PrivateRoute = ({ isAuthenticated, children }) => {
   const location = useLocation();
 
   if (isAuthenticated === 'unauthorized') {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
   }
 
   return children;

@@ -87,6 +87,18 @@ const cartSlice = createSlice({
     status: 'idle', // 'idle' | 'loading' | 'succeeded' | 'failed'
     error: null
   },
+  reducers: {
+    clearCart(state) {
+      state.cartItems.quantity = null;
+      state.cartItems.totalAmount = null;
+      state.cartItems.createdAt = null;
+      state.cartItems.updatedAt = null;
+      state.cartItems.status = null;
+      state.cartItems.trackingCode = null;
+      state.cartItems.userId = null;
+      state.cartItems.productIds = [];
+    }
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchCurrentCart.pending, (state) => {

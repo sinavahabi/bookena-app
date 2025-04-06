@@ -95,6 +95,7 @@ function Dashboard() {
 
         setTimeout(() => {
           dispatch(userActions.loggedOut());
+          encryption(secretKeys.latestCartTrackingCode, 'lctc', '');
           encryption(secretKeys.userMobileNumber, 'umn', '');
           encryption(secretKeys.jwtToken, 'jt', '');
         }, 2500);

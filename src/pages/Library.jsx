@@ -3,7 +3,6 @@ import { useSelector } from "react-redux";
 import { secretKeys } from "../conf/token";
 import { useFetch } from "../hooks/useFetch";
 import { decryption } from "../token/security";
-import generateNumbers from "../functions/generateNumbers";
 import { translateDate, translateNumbers } from "../functions/translator";
 import { useEffect, useState } from "react";
 import emptyShelfCover from '../assets/images/empty-shelf.png';
@@ -27,10 +26,9 @@ function Library() {
   useEffect(() => {
     const { responseStatus } = data;
     if (responseStatus !== 0) {
-      if (responseStatus === 200) {
-        setParams({ productIds: data.data[0].productIds });
+      if (responseStatus === 200 && data.data.carts.length > 0) {
+        setParams({ productIds: data.data.carts[0].productIds });
         setSendRequest(true);
-        console.log(data.data)
       } else {
         setSendRequest(false);
       }
@@ -42,8 +40,8 @@ function Library() {
       <ul>
         {loading || productsLoading ? (
           // Display placeholders when loading
-          generateNumbers(1, 4).map(number => <LibraryProductsLoading key={number} />)
-        ) : data.responseStatus !== 0 && data.data?.length === 0
+          <LibraryProductsLoading />
+        ) : data.responseStatus !== 0 && data.data.carts?.length === 0
           ? (
             // Display message if no bought products available
             <div>
@@ -52,7 +50,7 @@ function Library() {
             </div>
           ) : (
             // Display bought products if available
-            data.responseStatus !== 0 && data.data.map((bp, index) => (
+            data.responseStatus !== 0 && data.data.carts.map((bp, index) => (
               <article key={index}>
                 <div className="titles dark:bg-zinc-700 bg-slate-100 py-2 px-1 flex flex-col sm:flex-row items-center mt-1 medium space-y-2 sm:space-y-0">
                   <span className='hidden sm:inline bg-pink-400 text-white rounded-full py-2 px-4'>{index + 1}</span>
@@ -91,7 +89,7 @@ function Library() {
             ))
           )}
       </ul>
-      <Pagination totalCount={data.data.length} limit={limit} pageNum={pageNum} setPageNum={setPageNum} loading={loading} />
+      <Pagination totalCount={data.data.total} limit={limit} pageNum={pageNum} setPageNum={setPageNum} loading={loading} title={'خریدهای قبلی'} />
     </main>
   );
 }

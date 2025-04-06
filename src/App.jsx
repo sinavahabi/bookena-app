@@ -27,6 +27,7 @@ import { useEffect, useState } from 'react';
 import { secretKeys } from './conf/token';
 import { MainLoading } from './components/Loading';
 import { ToastContainer } from 'react-toastify';
+import PaymentResult from './pages/PaymentResult';
 
 function App() {
   const dispatch = useDispatch();
@@ -50,6 +51,7 @@ function App() {
         dispatch(userActions.getCurrentUser({ id, firstName, lastName, mobileNumber, role, imgUrl }));
       } else {
         setIsAuthenticated('unauthorized');
+        encryption(secretKeys.latestCartTrackingCode, 'lctc', '');
         encryption(secretKeys.userMobileNumber, 'umn', '');
         encryption(secretKeys.jwtToken, 'jt', '');
       }
@@ -61,8 +63,7 @@ function App() {
   }, [status, dispatch, userid]);
 
   if (loading || status === 'loading') return <MainLoading loader={loading || status === 'loading'} />
-  if (id === undefined || (error && (data.message === "Network Error" || data.message === "Internet Disconnected Error"))) return <Error message={'خطا در برقراری ارتباط با سرور'} />
-
+  if ((id === undefined && isAuthenticated === 'authorized') || (error && (data.message === "Network Error" || data.message === "Internet Disconnected Error"))) return <Error message={'خطا در برقراری ارتباط با سرور'} />
   return (
     <main className={`bookshop-app ${decryption(secretKeys.darkMode, 'dm') === 'true' ? 'dark' : 'light'}`}>
       <div className='app dark:bg-zinc-800 dark:text-white'>
@@ -91,6 +92,14 @@ function App() {
                 element={
                   <PrivateRoute isAuthenticated={isAuthenticated}>
                     <Cart />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path='/payment-result'
+                element={
+                  <PrivateRoute isAuthenticated={isAuthenticated}>
+                    <PaymentResult />
                   </PrivateRoute>
                 }
               />

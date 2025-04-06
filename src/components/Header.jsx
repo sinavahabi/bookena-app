@@ -67,6 +67,7 @@ function Header() {
         toast.success("خروج موفقیت آمیز بود", { position: 'bottom-center', autoClose: 2000 });
         setTimeout(() => {
           dispatch(userActions.loggedOut());
+          encryption(secretKeys.latestCartTrackingCode, 'lctc', '');
           encryption(secretKeys.userMobileNumber, 'umn', '');
           encryption(secretKeys.jwtToken, 'jt', '');
           navigate('/');

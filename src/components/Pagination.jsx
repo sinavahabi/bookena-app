@@ -4,7 +4,7 @@ import KeyboardDoubleArrowUpRoundedIcon from '@mui/icons-material/KeyboardDouble
 import KeyboardDoubleArrowDownRoundedIcon from '@mui/icons-material/KeyboardDoubleArrowDownRounded';
 import { CircularLoading } from './Loading';
 
-function Pagination({ totalCount, limit, pageNum, setPageNum, loading }) {
+function Pagination({ totalCount, limit, pageNum, setPageNum, loading, title }) {
   // Calculate total number of pages
   const totalPages = Math.ceil(totalCount / limit);
 
@@ -73,7 +73,7 @@ function Pagination({ totalCount, limit, pageNum, setPageNum, loading }) {
         </button>
       </div>
       <div className='flex justify-center items-center small mt-2'>
-        {loading ? <CircularLoading isDark /> : `محصولات: ${totalCount} عدد`}
+        {loading ? <CircularLoading isDark /> : `${title && title?.length > 0 ? title : 'محصولات'}: ${totalCount} عدد`}
       </div>
     </footer>
   );
