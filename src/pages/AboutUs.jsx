@@ -1,0 +1,10 @@
+function AboutUs() {
+
+  return (
+    <section className="main">
+      این بخش درحال بروزرسانی می‌باشد...
+    </section>
+  );
+}
+
+export default AboutUs;

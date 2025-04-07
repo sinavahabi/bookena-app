@@ -1,0 +1,44 @@
+@keyframes loading-rotate {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes circle-load {
+  0% {
+    stroke-dasharray: 1, 150;
+    stroke-dashoffset: 0;
+  }
+
+  50% {
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -35;
+  }
+
+  100% {
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -124;
+  }
+}
+
+@keyframes loader {
+  0% {
+    box-shadow: 20px 0 $color-white, -20px 0 $color-dark;
+    background: $color-white
+  }
+
+  33% {
+    box-shadow: 20px 0 $color-white, -20px 0 $color-dark;
+    background: $color-dark
+  }
+
+  66% {
+    box-shadow: 20px 0 $color-dark, -20px 0 $color-white;
+    background: $color-dark
+  }
+
+  100% {
+    box-shadow: 20px 0 $color-dark, -20px 0 $color-white;
+    background: $color-white
+  }
+}
