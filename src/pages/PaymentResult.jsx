@@ -26,7 +26,8 @@ function PaymentResult() {
 
   const { data, loading } = useFetch({
     url: '/zarinpal/payment-verification',
-    method: 'POST', sendRequest,
+    method: 'POST',
+    sendRequest,
     params: {
       amount: decryption(secretKeys.latestCartPaymentAmount, 'lcpa'),
       authority
@@ -36,12 +37,10 @@ function PaymentResult() {
     }
   });
 
-  console.log(decryption(secretKeys.latestCartTrackingCode, 'lctc'))
-
   const { data: purchaseData, loading: purchaseLoading } = useFetch({
     url: '/cart/update-status',
     method: 'PUT',
-    sendPurchaseRequest,
+    sendRequest: sendPurchaseRequest,
     params: {
       trackingCode: cartItems.trackingCode || decryption(secretKeys.latestCartTrackingCode, 'lctc'),
       status: 'PAID'
@@ -85,7 +84,10 @@ function PaymentResult() {
       if (purchaseResStatus === 200) {
         dispatch(cartActions.clearCart());
         toast.success('خرید موفق', { position: 'top-center', className: 'sahel', autoClose: 3000 });
-      } else {
+      } else if (purchaseResStatus === 202) {
+        toast.info('خرید شما قبلا با موفقیت انجام شده است', { position: 'top-center', className: 'sahel', autoClose: 3000 });
+      }
+      else {
         toast.error('عملیات با خطا مواجه شد! به پشتیبانی سایت مراجعه نمایید', { position: 'top-center', className: 'sahel' });
         console.error(data);
       }
@@ -113,7 +115,7 @@ function PaymentResult() {
               {purchaseLoading
                 ? (
                   <div className="text-center w-full p-3">درحال تکمیل عملیات خرید...</div>
-                ) : purchaseData.responseStatus !== 0 && purchaseData.responseStatus === 200
+                ) : purchaseData.responseStatus !== 0 && purchaseData.responseStatus === 200 || purchaseData.responseStatus === 202
                   ? (
                     <div className="w-full flex justify-center items-center flex-col space-y-4 p-2">
                       <img className='w-48 h-48 sm:w-80 sm:h-80' src={cartOrder} alt="success-purchase" />
@@ -122,7 +124,7 @@ function PaymentResult() {
                         <ArrowCircleLeftOutlinedIcon className="mr-1" />
                       </NavLink>
                     </div>
-                  ) : purchaseData !== 0 && purchaseData.responseStatus !== 200
+                  ) : purchaseData !== 0 && purchaseData.responseStatus !== 200 || purchaseData.responseStatus !== 202
                     ? (
                       <div className="w-full p-2 text-red-400 text-center">
                         خطایی رخ داده است! به پشتیبانی سایت مراجعه نمایید

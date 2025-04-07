@@ -44,6 +44,10 @@ module.exports = {
         '500': '500px',
         '600': '600px'
       }
+    },
+    screens: {
+      'xs': '480px',
+      ...require('tailwindcss/defaultTheme').screens
     }
   },
   plugins: [],

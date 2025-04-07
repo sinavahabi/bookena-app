@@ -1,6 +1,8 @@
 function ChangePWD() {
   return (
-    <main>ChangePWD</main>
+    <section className="main">
+      این بخش درحال بروزرسانی می‌باشد...
+    </section>
   );
 }
 

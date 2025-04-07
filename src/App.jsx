@@ -111,16 +111,16 @@ function App() {
                   </PrivateRoute>
                 }
               />
+              <Route
+                path='/change-password'
+                element={
+                  <PrivateRoute isAuthenticated={isAuthenticated}>
+                    <ChangePWD />
+                  </PrivateRoute>
+                }
+              />
             </Route>
             {/* Protected routes */}
-            <Route
-              path='/change-password'
-              element={
-                <ProtectedRoute isAuthenticated={isAuthenticated}>
-                  <ChangePWD />
-                </ProtectedRoute>
-              }
-            />
             <Route
               path='/register'
               element={
