@@ -1,0 +1,15 @@
+.dropdown:hover .dropdown-list {
+  display: block;
+}
+
+.user-profile:hover .user-profile-info {
+  display: block;
+}
+.cart-ping {
+  right: 82px;
+  bottom: 29px;
+
+  &-font-size {
+    font-size: .6rem;
+  }
+}

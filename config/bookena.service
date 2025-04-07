@@ -1,0 +1,17 @@
+[Unit]
+Description=Spring Boot
+After=syslog.target
+After=network.target[Service]
+
+[Service]
+User=root
+Group=root
+WorkingDirectory=/root/bookena-webservice
+Type=simple
+ExecStart=/usr/bin/java -jar /root/bookena-webservice/app.jar
+Restart=always
+StandardOutput=file:/root/bookena-webservice/logs/application.log
+SyslogIdentifier=bookena
+
+[Install]
+WantedBy=multi-user.target
