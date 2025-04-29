@@ -1,6 +1,6 @@
 # Database setup
 > sudo apt update
-> sudo apt install postgresql
+> sudo apt install PostgreSQL -y
 > service postgresql start
 > sudo -u postgres psql
 
@@ -14,12 +14,12 @@
 > \dt
 
 # Nginx configuration
-> sudo apt install nginx
-> sudo apt install systemd
+> sudo apt install nginx -y
+> sudo apt install systemd -y
 > nginx -v
 
 # Java setup
-> sudo apt install openjdk-21-jre-headless
+> sudo apt install openjdk-21-jre-headless -y
 > sudo apt install openjdk-21-jdk-headless
 > export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 > echo $JAVA_HOME
@@ -46,13 +46,13 @@
 > nano bookena.service
 
 # Setup SSL certification
-> sudo apt install certbot python3-certbot-nginx
-> sudo certbot --nginx -d bookena.ir -d bookena.ir
+> sudo apt install certbot python3-certbot-nginx -y
+> sudo certbot --nginx -d bookena.ir
 > cd /etc/nginx/sites-available/
 # Copy data from default.conf file
 > nano default
 
-> sudo ln -s /etc/nginx/sites-available/appname /etc/nginx/sites-enabled
+> # sudo ln -s /etc/nginx/sites-available/default /etc/nginx/sites-enabled
 > nginx -t
 > systemctl restart nginx
 > sudo systemctl daemon-reload
