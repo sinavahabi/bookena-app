@@ -82,11 +82,17 @@ if ! is_installed "certbot"; then
     sudo apt install certbot python3-certbot-nginx -y
 fi
 
-# Step 6: Obtain SSL certificate if not present (interactive; requires domain pointing to this server)
+# Step 6: Obtain SSL certificate if not present
 CERT_PATH="/etc/letsencrypt/live/$DOMAIN/fullchain.pem"
 if [ ! -f "$CERT_PATH" ]; then
     echo "Obtaining SSL certificate for $DOMAIN and $WWW_DOMAIN..."
-    sudo certbot --nginx -d "$DOMAIN" -d "$WWW_DOMAIN" --non-interactive --agree-tos --email your-email@example.com  # Replace email; remove --non-interactive if needed
+    # Prompt for valid email
+    read -p "Enter a valid email address for Certbot registration: " CERT_EMAIL
+    if [ -z "$CERT_EMAIL" ]; then
+        echo "Error: Email is required for Certbot."
+        exit 1
+    fi
+    sudo certbot --nginx -d "$DOMAIN" -d "$WWW_DOMAIN" --agree-tos --email "$CERT_EMAIL"  # Interactive mode
 else
     echo "SSL certificate already exists."
 fi
