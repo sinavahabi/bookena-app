@@ -5,10 +5,9 @@ set -e  # Exit on error
 APP_DIR="/root/bookena-app"
 WWW_DIR="/var/www/bookena-web-app"
 DOMAIN="bookena.ir"
-WWW_DOMAIN="www.bookena.ir"
 BACKEND_PROXY_URL="http://localhost:6991"
 NVM_VERSION="v0.40.3"
-NGINX_CONFIG="/etc/nginx/sites-available/bookena"  # Updated to avoid overwriting default; matches backend pattern
+NGINX_CONFIG="/etc/nginx/sites-available/bookena"  # Matches backend pattern
 
 # Function to check if a package is installed
 is_installed() {
@@ -85,14 +84,13 @@ fi
 # Step 6: Obtain SSL certificate if not present
 CERT_PATH="/etc/letsencrypt/live/$DOMAIN/fullchain.pem"
 if [ ! -f "$CERT_PATH" ]; then
-    echo "Obtaining SSL certificate for $DOMAIN and $WWW_DOMAIN..."
-    # Prompt for valid email
+    echo "Obtaining SSL certificate for $DOMAIN..."
     read -p "Enter a valid email address for Certbot registration: " CERT_EMAIL
     if [ -z "$CERT_EMAIL" ]; then
         echo "Error: Email is required for Certbot."
         exit 1
     fi
-    sudo certbot --nginx -d "$DOMAIN" -d "$WWW_DOMAIN" --agree-tos --email "$CERT_EMAIL"  # Interactive mode
+    sudo certbot --nginx -d "$DOMAIN" --agree-tos --email "$CERT_EMAIL"  # Only bookena.ir
 else
     echo "SSL certificate already exists."
 fi
@@ -103,7 +101,7 @@ cat <<EOF | sudo tee "$NGINX_CONFIG"
 server {
     listen 80;
     listen [::]:80;
-    server_name $DOMAIN $WWW_DOMAIN;
+    server_name $DOMAIN;
 
     root $WWW_DIR;
     index index.html index.htm;
@@ -120,7 +118,7 @@ server {
         proxy_set_header X-Forwarded-Proto \$scheme;
     }
 
-    location /uploads/ {
+    location /Uploads/ {
         proxy_pass $BACKEND_PROXY_URL/uploads/;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
@@ -133,7 +131,7 @@ server {
     client_max_body_size 20M;
     listen [::]:443 ssl ipv6only=on;  # managed by Certbot
     listen 443 ssl;                  # managed by Certbot
-    server_name $DOMAIN $WWW_DOMAIN;
+    server_name $DOMAIN;
 
     ssl_certificate /etc/letsencrypt/live/$DOMAIN/fullchain.pem;  # managed by Certbot
     ssl_certificate_key /etc/letsencrypt/live/$DOMAIN/privkey.pem;  # managed by Certbot
@@ -155,7 +153,7 @@ server {
         proxy_set_header X-Forwarded-Proto \$scheme;
     }
 
-    location /uploads/ {
+    location /Uploads/ {
         proxy_pass $BACKEND_PROXY_URL/uploads/;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
@@ -171,8 +169,8 @@ server {
 
     listen 80;
     listen [::]:80;
-    server_name $DOMAIN $WWW_DOMAIN;
-    return 301 https://\$host\$request_uri;  # Updated to redirect to HTTPS instead of 404
+    server_name $DOMAIN;
+    return 301 https://\$host\$request_uri;
 }
 EOF
 
