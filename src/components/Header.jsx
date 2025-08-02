@@ -17,9 +17,12 @@ import ViewTimelineRoundedIcon from '@mui/icons-material/ViewTimelineRounded';
 import ExitToAppRoundedIcon from '@mui/icons-material/ExitToAppRounded';
 import HowToRegRoundedIcon from '@mui/icons-material/HowToRegRounded';
 import LoginRoundedIcon from '@mui/icons-material/LoginRounded';
+import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import { secretKeys } from '../conf/token';
 import { toast } from 'react-toastify';
 import { translateWordsToEn } from '../functions/translator';
+import Sidebar from "./Sidebar.jsx";
+import * as React from "react";
 
 function Header() {
   const dispatch = useDispatch();
@@ -32,6 +35,8 @@ function Header() {
   const [selectedFilter, setSelectedFilter] = useState(null);
   const [sendRequest, setSendRequest] = useState(false);
   const { data, loading } = useFetch({ url: "/users/logout", method: "POST", params: {}, headers: { Authorization: `Bearer ${decryption(secretKeys.jwtToken, 'jt')}` }, sendRequest });
+  const [showSidebar, setShowSidebar] = useState(false);
+  const toggleDrawer = (newOpen) => () => setShowSidebar(newOpen);
 
   useEffect(() => {
     const handleCheckbox = () => {
@@ -184,7 +189,14 @@ function Header() {
               </NavLink>
             </li>
           </ul>}
+        <button
+            className={`flex justify-center items-center lg:hidden p-2 hover:cursor-pointer transition-all ${showSidebar ? 'menu-is-open' : ''}`}
+            onClick={() => setShowSidebar(prevState => !prevState)}
+        >
+          <MenuRoundedIcon />
+        </button>
         <SearchBar />
+        <Sidebar showSidebar={showSidebar} toggleDrawer={toggleDrawer} />
       </nav>
     </header>
   );
