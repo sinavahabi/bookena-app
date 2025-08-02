@@ -86,7 +86,7 @@ export default function SidebarMenu({toggleDrawer}) {
   return (
     <nav className='navbar w-full flex flex-col justify-between items-center medium min-h-60 p-4'>
       {/* Smaller screen sizes navbar view */}
-      <ul className='w-full justify-between gap-3 items-center flex flex-col'>
+      <ul className='w-full justify-between gap-3 items-center flex lg:flex-col flex-col-reverse'>
         <li className="w-full text-center" onClick={toggleDrawer(false)}>
           <NavLink to='/' className='block w-full btn hover:btn-dark focus:ring-0 focus:ring-offset-0 rounded-none'>
             خانه<HouseRoundedIcon className='mr-1 smaller'/>
@@ -132,9 +132,9 @@ export default function SidebarMenu({toggleDrawer}) {
           </div>
         </li>
         {isUserLoggedIn ? (
-            <li className='user-profile text-center' ref={userInfoRef} style={{minWidth: 144}}>
+            <li className='w-full user-profile text-center' ref={userInfoRef} style={{minWidth: 144}}>
               <button
-                className='btn hover:btn-dark focus:ring-0 focus:ring-offset-0 rounded-none'
+                className='w-full btn hover:btn-dark focus:ring-0 focus:ring-offset-0 rounded-none'
                 onMouseOver={() => setUserLabelWidth(userInfoRef.current?.clientWidth)}
               >
                 {loading ? <CircularLoading isDark/> : `${currentUser.firstName} ${currentUser.lastName || ''}`}
@@ -146,13 +146,13 @@ export default function SidebarMenu({toggleDrawer}) {
                     style={{width: userLabelWidth + 100, minWidth: 244}}
                   >
                     <ul className='flex justify-center items-center flex-wrap'>
-                      <li className='dropdown-item w-full text-center h-12'>
+                      <li onClick={toggleDrawer(false)} className='dropdown-item w-full text-center h-12'>
                         <NavLink to='/dashboard'
                                  className='block w-full profile-link btn focus:ring-0 focus:ring-offset-0'>
                           پروفایل کاربر<PersonRoundedIcon className='medium mr-1'/>
                         </NavLink>
                       </li>
-                      <li className='dropdown-item w-full text-center h-12'>
+                      <li onClick={toggleDrawer(false)} className='dropdown-item w-full text-center h-12'>
                         <NavLink to='/cart'
                                  className='block w-full cart-link relative btn focus:ring-0 focus:ring-offset-0'>
                           سبد خرید<LocalMallRoundedIcon className='medium mr-1'/>
@@ -168,13 +168,13 @@ export default function SidebarMenu({toggleDrawer}) {
                             : null}
                         </NavLink>
                       </li>
-                      <li className='dropdown-item w-full text-center h-12'>
+                      <li onClick={toggleDrawer(false)} className='dropdown-item w-full text-center h-12'>
                         <NavLink to='/library'
                                  className='block w-full cart-link btn focus:ring-0 focus:ring-offset-0'>
                           کتابخانه<ViewTimelineRoundedIcon className='medium mr-1'/>
                         </NavLink>
                       </li>
-                      <li className='dropdown-item w-full text-center h-14'>
+                      <li onClick={toggleDrawer(false)} className='dropdown-item w-full text-center h-14'>
                         <button type='button' className='btn focus:ring-0 focus:ring-offset-0'
                                 onClick={logOut}>
                           خروج از حساب<ExitToAppRoundedIcon className='small mr-1'/>

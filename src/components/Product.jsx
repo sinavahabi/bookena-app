@@ -83,8 +83,8 @@ function Product({ data, loading }) {
     <main>
       {loading
         ? <ProductLoading />
-        : data.responseStatus !== 0 && <div className='product dark:shadow-lg dark:shadow-zinc-700 shadow-2xl shadow-zinc-400 rounded-lg min-h-max sm:min-h-400 md:min-h-500 lg:min-h-600 min-w-250 w-3/5 mx-auto' >
-          <h2 dir='ltr' className='larger font-medium text-center text-white bg-gray-500 py-2 rounded-t-lg truncate px-2'>{product.title}</h2>
+        : data.responseStatus !== 0 && <div className='product dark:shadow-lg dark:shadow-zinc-700 sm:shadow-2xl shadow-zinc-400 rounded-lg min-h-max sm:min-h-400 md:min-h-500 lg:min-h-600 min-w-250 w-full sm:w-4/5 md:w-3/5 mx-auto mt-4 sm:mt-0'>
+          <h2 dir='ltr' className='larger font-medium text-center text-white bg-gray-500 py-2 sm:rounded-t-lg truncate px-2'>{product.title}</h2>
           <img src={`${conf.baseWebServicePath}/${product.imageUrl}`} className='h-48 md:h-64 lg:h-80 mx-auto mt-2' alt='book-cover' />
           <div className='details p-2 flex flex-col space-y-3 '>
             <div className='flex md:justify-between md:items-center md:flex-row flex-col items-start'>
