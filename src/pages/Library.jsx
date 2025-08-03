@@ -35,6 +35,10 @@ function Library() {
     }
   }, [data]);
 
+  useEffect(() => {
+    if (productsLoading) setSendRequest(false);
+  }, [productsLoading]);
+
   return (
     <main className={`main larger`}>
       <ul>
