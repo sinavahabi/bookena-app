@@ -83,8 +83,18 @@ export default function SidebarMenu({toggleDrawer}) {
 
   }, [data, dispatch, navigate]);
 
+  const localValue = decryption(secretKeys.darkMode, 'dm');
+  const [isDarkMode, setDarkMode] = useState(false);
+  useEffect(() => {
+    if (localValue === 'true') {
+      setDarkMode(true);
+      return;
+    }
+    setDarkMode(false);
+  }, [localValue])
+
   return (
-    <nav className='navbar w-full flex flex-col justify-between items-center medium min-h-60 p-4'>
+    <nav className={`navbar w-full flex flex-col justify-between items-center medium min-h-60 p-4 ${isDarkMode ? 'shadow-zinc-800 sticky bg-zinc-900 text-slate-100' : ''}`}>
       {/* Smaller screen sizes navbar view */}
       <ul className='w-full justify-between gap-3 items-center flex lg:flex-col flex-col-reverse'>
         <li className="w-full text-center" onClick={toggleDrawer(false)}>
@@ -107,7 +117,7 @@ export default function SidebarMenu({toggleDrawer}) {
               دسته‌بندی‌ها<SortRoundedIcon className='mr-1 smaller'/>
             </button>
             <ul
-              className='dropdown-list absolute z-10 hidden dark:shadow-lg dark:shadow-zinc-700 dark:bg-zinc-800 bg-slate-50 shadow-2xl shadow-zinc-400 rounded-b-md'>
+              className={`dropdown-list absolute z-10 hidden dark:shadow-lg dark:shadow-zinc-700 dark:bg-zinc-800 bg-slate-50 shadow-2xl shadow-zinc-400 rounded-b-md ${isDarkMode ? 'shadow-zinc-800 sticky bg-zinc-900 text-white' : ''}`}>
               {filters.map((filter, index) => (
                 <li key={index} className='dropdown-item flex justify-start items-center' onClick={toggleDrawer(false)}>
                   <label className='cursor-pointer small ml-1'
@@ -145,7 +155,7 @@ export default function SidebarMenu({toggleDrawer}) {
                     className='absolute dark:shadow-lg dark:shadow-zinc-700 dark:bg-zinc-800 top-0 -right-12 z-20 min-w-250 min-h-100 w-1/4 h-max bg-white shadow-2xl shadow-zinc-500 rounded-md'
                     style={{width: userLabelWidth + 100, minWidth: 244}}
                   >
-                    <ul className='flex justify-center items-center flex-wrap'>
+                    <ul className={`flex justify-center items-center flex-wrap ${isDarkMode ? 'shadow-zinc-800 sticky bg-zinc-900 text-white' : ''}`}>
                       <li onClick={toggleDrawer(false)} className='dropdown-item w-full text-center h-12'>
                         <NavLink to='/dashboard'
                                  className='block w-full profile-link btn focus:ring-0 focus:ring-offset-0'>
