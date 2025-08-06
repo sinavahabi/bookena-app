@@ -81,23 +81,56 @@ if ! is_installed "certbot"; then
     sudo apt install certbot python3-certbot-nginx -y
 fi
 
-# Step 6: Obtain SSL certificate if not present
+# Step 7: Create/Update Nginx config (always update for corrections)
+echo "Creating/Updating Nginx config..."
 CERT_PATH="/etc/letsencrypt/live/$DOMAIN/fullchain.pem"
-if [ ! -f "$CERT_PATH" ]; then
-    echo "Obtaining SSL certificate for $DOMAIN..."
-    read -p "Enter a valid email address for Certbot registration: " CERT_EMAIL
-    if [ -z "$CERT_EMAIL" ]; then
-        echo "Error: Email is required for Certbot."
-        exit 1
-    fi
-    sudo certbot --nginx -d "$DOMAIN" --agree-tos --email "$CERT_EMAIL"  # Only bookena.ir
-else
-    echo "SSL certificate already exists."
-fi
+if [ -f "$CERT_PATH" ]; then
+    cat <<EOF | sudo tee "$NGINX_CONFIG"
+server {
+    listen 80;
+    listen [::]:80;
+    server_name $DOMAIN;
 
-# Step 7: Create/Update Nginx config
-echo "Updating Nginx config..."
-cat <<EOF | sudo tee "$NGINX_CONFIG"
+    return 301 https://\$host\$request_uri;
+}
+
+server {
+    client_max_body_size 20M;
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name $DOMAIN;
+
+    ssl_certificate /etc/letsencrypt/live/$DOMAIN/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/$DOMAIN/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+    root $WWW_DIR;
+    index index.html;
+
+    location / {
+        try_files \$uri \$uri/ /index.html;
+    }
+
+    location /api/v1/ {
+        proxy_pass $BACKEND_PROXY_URL/api/v1/;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+    }
+
+    location /uploads/ {
+        proxy_pass $BACKEND_PROXY_URL/uploads/;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+    }
+}
+EOF
+else
+    cat <<EOF | sudo tee "$NGINX_CONFIG"
 server {
     listen 80;
     listen [::]:80;
@@ -118,61 +151,16 @@ server {
         proxy_set_header X-Forwarded-Proto \$scheme;
     }
 
-    location /Uploads/ {
+    location /uploads/ {
         proxy_pass $BACKEND_PROXY_URL/uploads/;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto \$scheme;
     }
-}
-
-server {
-    client_max_body_size 20M;
-    listen [::]:443 ssl ipv6only=on;  # managed by Certbot
-    listen 443 ssl;                  # managed by Certbot
-    server_name $DOMAIN;
-
-    ssl_certificate /etc/letsencrypt/live/$DOMAIN/fullchain.pem;  # managed by Certbot
-    ssl_certificate_key /etc/letsencrypt/live/$DOMAIN/privkey.pem;  # managed by Certbot
-    include /etc/letsencrypt/options-ssl-nginx.conf;                   # managed by Certbot
-    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;                     # managed by Certbot
-
-    root $WWW_DIR;
-    index index.html;
-
-    location / {
-        try_files \$uri \$uri/ /index.html;
-    }
-
-    location /api/v1/ {
-        proxy_pass $BACKEND_PROXY_URL/api/v1/;
-        proxy_set_header Host \$host;
-        proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto \$scheme;
-    }
-
-    location /Uploads/ {
-        proxy_pass $BACKEND_PROXY_URL/uploads/;
-        proxy_set_header Host \$host;
-        proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto \$scheme;
-    }
-}
-
-server {
-    if (\$host = $DOMAIN) {
-        return 301 https://\$host\$request_uri;
-    }  # managed by Certbot
-
-    listen 80;
-    listen [::]:80;
-    server_name $DOMAIN;
-    return 301 https://\$host\$request_uri;
 }
 EOF
+fi
 
 # Symlink to sites-enabled if not already
 if [ ! -L "/etc/nginx/sites-enabled/bookena" ]; then
@@ -186,6 +174,19 @@ sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
 sudo systemctl restart nginx
 sudo systemctl enable nginx
+
+# Step 6: Obtain SSL certificate if not present
+if [ ! -f "$CERT_PATH" ]; then
+    echo "Obtaining SSL certificate for $DOMAIN..."
+    read -p "Enter a valid email address for Certbot registration: " CERT_EMAIL
+    if [ -z "$CERT_EMAIL" ]; then
+        echo "Error: Email is required for Certbot."
+        exit 1
+    fi
+    sudo certbot --nginx -d "$DOMAIN" --agree-tos --email "$CERT_EMAIL"  # Only bookena.ir
+else
+    echo "SSL certificate already exists."
+fi
 
 # No need for daemon-reload unless adding services
 
