@@ -1,12 +1,80 @@
-# React + Vite
+## Bookshop Application
+***Technologies***: React JS, JavaScript, HTML5, CSS3, Tailwind, Sass, Axios, JSON-Server
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+***Topics***: react, javascript, git, sass, html5, css3, react-components, flexbox, form-validation, axios, error-handling, grid-layout, webapi, responsive-design, json-server, react-router-dom, responsive-website, tailwind, fontawesome5, react-hooks, user-management, jalali-date, cryptojs
 
-Currently, two official plugins are available:
+## Instructions
+**Create React App**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+    npx create-react-app bookshop-app
 
-## Expanding the ESLint configuration
+**Run Development Server**
 
-If you are developing a production application, we recommend using TypeScript and enable type-aware lint rules. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+    npm run start
+
+**Install React Router Dom V6**
+
+    npm install react-router-dom
+
+**Install Axios**
+
+    npm install axios
+
+**Install JSON-Server**
+
+    npm install json-server
+
+*package.json*
+> "server-products": "json-server --watch database/products.json --port 5000"
+
+> "server-users": "json-server --watch database/users.json --port 5001"
+
+**Install uuid**
+
+    npm install uuid
+
+**Install Jalali Date**
+
+    npm install jalali-date
+
+**Install Crypto JS**
+
+    npm install crypto-js
+
+**Install Sass**
+
+    npm install sass
+
+**Install Font Awesome 5**
+
+    npm i --save @fortawesome/free-solid-svg-icons
+    npm i --save @fortawesome/free-regular-svg-icons
+    npm i --save @fortawesome/free-brands-svg-icons
+
+**Install Tailwind**
+
+    npm install -D tailwindcss
+
+**Setup Tailwind Config File**
+
+    npx tailwindcss init
+
+*tailwind.config.js*
+
+    /** @type {import('tailwindcss').Config} */
+    module.exports = {
+    content: [
+    "./src/**/*.{js,jsx,ts,tsx}",
+    ],
+    theme: {
+    extend: {},
+    },
+    plugins: [],
+    }
+
+*index.scss*
+
+    @tailwind base;
+    @tailwind components;
+    @tailwind utilities;
+    
